@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAALAY · Daily Sales Command Center · College Opens 3 Aug</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root {
+  --bg:#f5f4f0; --surface:#fff; --surface2:#f9f8f5;
+  --border:#e2e0d8; --border2:#d0cec4;
+  --text:#1a1916; --muted:#6b6860; --dim:#a8a59e;
+  --red:#c8352a; --red-bg:#fef2f1; --red-border:#f5c6c3;
+  --amber:#b85c00; --amber-bg:#fff8f0; --amber-border:#f5d9b8;
+  --green:#1a6b3a; --green-bg:#f0f9f4; --green-border:#b8e2c8;
+  --blue:#1a4b8c; --blue-bg:#f0f5fd; --blue-border:#b8cef0;
+  --purple:#5b21b6; --purple-bg:#f5f3ff; --purple-border:#c4b5fd;
+  --orange:#d2691e;
+  --mono:'IBM Plex Mono',monospace; --body:'Sora',sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 0 0 1px var(--border);
+}
+body.dark {
+  --bg:#141311; --surface:#1e1d1a; --surface2:#242220;
+  --border:#332f28; --border2:#443f36;
+  --text:#f0eee8; --muted:#a39d90; --dim:#6b6860;
+  --red-bg:#2a1512; --amber-bg:#2a1f0d; --green-bg:#0f2118; --blue-bg:#0f1a2a; --purple-bg:#1c1530;
+  --shadow:0 1px 3px rgba(0,0,0,0.3),0 0 0 1px var(--border);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:13px;line-height:1.5;transition:background .2s,color .2s;}
+button,select,input{font-family:var(--body);}
+button{cursor:pointer;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* ── UPLOAD SCREEN ─────────────────────── */
+#uploadScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#131210;padding:40px 20px;}
+.upload-logo{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:36px;}
+.upload-card{background:#1e1c19;border:1px solid #33302a;border-radius:14px;padding:44px;max-width:680px;width:100%;text-align:center;}
+.upload-title{font-family:var(--mono);font-size:21px;font-weight:700;color:#fff;letter-spacing:.03em;margin-bottom:8px;}
+.upload-sub{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:28px;line-height:1.7;}
+.countdown-strip{display:flex;justify-content:center;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+.cd-box{background:#f59e0b;color:#1a1916;border-radius:8px;padding:10px 18px;min-width:74px;}
+.cd-num{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1;}
+.cd-label{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px;}
+.steps-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;}
+.step-box{background:#161513;border:1px solid #33302a;border-radius:8px;padding:14px 10px;text-align:center;}
+.step-num{font-family:var(--mono);font-size:18px;font-weight:700;color:#f59e0b;margin-bottom:6px;}
+.step-text{font-size:11px;color:rgba(255,255,255,.45);line-height:1.6;}
+.step-text strong{color:rgba(255,255,255,.8);display:block;margin-bottom:3px;}
+.drop-zone{border:2px dashed #45403a;border-radius:10px;padding:34px 20px;cursor:pointer;transition:all .2s;background:#161513;margin-bottom:14px;position:relative;}
+.drop-zone:hover,.drop-zone.drag-over{border-color:#f59e0b;background:#1b1815;}
+.drop-icon{font-size:30px;margin-bottom:8px;}
+.drop-label{font-size:14px;color:rgba(255,255,255,.65);margin-bottom:3px;}
+.drop-hint{font-size:11px;color:rgba(255,255,255,.3);font-family:var(--mono);}
+#fileInput{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.file-name-display{font-family:var(--mono);font-size:11px;color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:6px;padding:7px 14px;display:none;margin-bottom:14px;}
+.load-btn{width:100%;padding:13px;background:#f59e0b;color:#1a1916;border:none;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:.03em;transition:all .15s;opacity:.4;cursor:not-allowed;}
+.load-btn.ready{opacity:1;cursor:pointer;}.load-btn.ready:hover{background:#e08e00;}
+.col-note{margin-top:20px;padding:12px 16px;background:rgba(26,75,140,.15);border:1px solid rgba(26,75,140,.3);border-radius:8px;text-align:left;}
+.col-note-title{font-family:var(--mono);font-size:10px;color:#60a0e0;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+.col-note-body{font-size:11px;color:rgba(255,255,255,.4);line-height:1.7;}
+.progress-wrap{display:none;margin-top:14px;}
+.progress-bar{height:5px;background:#33302a;border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:#f59e0b;width:0%;transition:width .2s;}
+.progress-text{font-size:10px;color:rgba(255,255,255,.4);font-family:var(--mono);margin-top:6px;}
+
+/* ── NAV ───────────────────────────────── */
+.nav{background:var(--text);color:#fff;height:48px;display:flex;align-items:center;padding:0 18px;position:sticky;top:0;z-index:300;}
+body.dark .nav{background:#0c0b0a;}
+.nav-brand{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;margin-right:22px;white-space:nowrap;}
+.nav-tabs{display:flex;height:100%;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{padding:0 13px;height:100%;display:flex;align-items:center;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.45);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.nav-tab:hover{color:rgba(255,255,255,.85);}
+.nav-tab.active{color:#fff;border-bottom:2px solid #f59e0b;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding-left:10px;}
+.file-pill{font-family:var(--mono);font-size:10px;color:#4ade80;background:rgba(74,222,128,.1);padding:3px 10px;border-radius:20px;border:1px solid rgba(74,222,128,.2);display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.icon-btn{font-size:10px;font-family:var(--mono);color:rgba(255,255,255,.55);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:5px 10px;border-radius:5px;transition:all .15s;white-space:nowrap;}
+.icon-btn:hover{color:#fff;background:rgba(255,255,255,.14);}
+
+/* ── VERDICT / COUNTDOWN STRIP ─────────── */
+.verdict-strip{padding:7px 24px;font-size:11px;font-weight:600;letter-spacing:.03em;text-align:center;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;}
+.verdict-strip.red{background:var(--red);color:#fff;}
+.verdict-strip.amber{background:var(--amber);color:#fff;}
+.verdict-strip.green{background:var(--green);color:#fff;}
+
+/* ── FILTER BAR ────────────────────────── */
+.filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:48px;z-index:250;}
+.filter-bar label{font-size:9px;font-family:var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-right:3px;}
+.filter-bar select,.filter-bar input[type=text]{font-size:11.5px;padding:5px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);max-width:170px;}
+.filter-clear{font-size:10.5px;font-family:var(--mono);color:var(--red);background:none;border:1px solid var(--red-border);padding:5px 10px;border-radius:5px;}
+.filter-clear:hover{background:var(--red-bg);}
+.filter-count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+
+/* ── MAIN ──────────────────────────────── */
+.main{padding:20px 24px 60px;max-width:1500px;margin:0 auto;}
+.tab-content{display:none;}.tab-content.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.section-label{font-size:10px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:22px 0 10px;display:flex;align-items:center;gap:8px;}
+.section-label:first-child{margin-top:0;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-hint{font-size:11px;color:var(--muted);margin:-6px 0 12px;font-style:italic;}
+
+/* ── KPI CARDS ─────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-bottom:8px;}
+.kpi-card{background:var(--surface);border-radius:8px;padding:13px 13px 11px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:transform .12s;}
+.kpi-card:hover{transform:translateY(-2px);}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.kpi-card.red::after{background:var(--red);}.kpi-card.amber::after{background:var(--amber);}
+.kpi-card.green::after{background:var(--green);}.kpi-card.blue::after{background:var(--blue);}
+.kpi-card.purple::after{background:var(--purple);}.kpi-card.grey::after{background:var(--dim);}
+.kpi-tag{font-size:9px;font-family:var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.kpi-number{font-family:var(--mono);font-size:21px;font-weight:600;line-height:1;margin-bottom:4px;}
+.kpi-card.red .kpi-number{color:var(--red);}.kpi-card.amber .kpi-number{color:var(--amber);}
+.kpi-card.green .kpi-number{color:var(--green);}.kpi-card.blue .kpi-number{color:var(--blue);}
+.kpi-card.purple .kpi-number{color:var(--purple);}
+.kpi-sub{font-size:10px;color:var(--muted);line-height:1.3;}
+
+/* ── PANELS ────────────────────────────── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px;}
+@media(max-width:1100px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+.panel{background:var(--surface);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;}
+.panel-head{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.panel-title{font-size:13px;font-weight:600;}
+.panel-title .cnt{font-family:var(--mono);color:var(--muted);font-weight:500;font-size:11px;margin-left:6px;}
+.panel-body{padding:16px;}
+.panel-body.tight{padding:0;}
+.chart-box{height:260px;position:relative;}
+.chart-box.tall{height:320px;}
+
+/* ── TABLES ────────────────────────────── */
+.tbl-wrap{overflow-x:auto;max-height:560px;overflow-y:auto;}
+table.dt{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap;}
+table.dt thead th{position:sticky;top:0;background:var(--surface2);text-align:left;padding:8px 10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--border);cursor:pointer;z-index:2;}
+table.dt tbody td{padding:7px 10px;border-bottom:1px solid var(--border);}
+table.dt tbody tr:hover{background:var(--surface2);}
+.badge{display:inline-block;font-size:9.5px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:10px;letter-spacing:.02em;}
+.b-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.b-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.b-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.b-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.b-purple{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);}
+.b-grey{background:var(--surface2);color:var(--muted);border:1px solid var(--border2);}
+.row-red{background:var(--red-bg) !important;}
+.row-blink{animation:rowblink 1.4s infinite;}
+@keyframes rowblink{0%,100%{background:var(--red-bg);}50%{background:transparent;}}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;}
+.d-red{background:var(--red);}.d-amber{background:var(--amber);}.d-green{background:var(--green);}.d-grey{background:var(--dim);}
+
+/* ── HEALTH SCORE ──────────────────────── */
+.health-wrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+.health-ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;}
+.health-ring-num{font-family:var(--mono);font-size:32px;font-weight:700;}
+.health-ring-lbl{font-size:10px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:2px;}
+.health-factors{flex:1;min-width:280px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hf-row{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px solid var(--border);}
+.hf-bar-bg{background:var(--surface2);border-radius:4px;height:6px;width:100%;margin-top:4px;overflow:hidden;}
+.hf-bar-fill{height:100%;border-radius:4px;}
+
+/* ── FUNNEL ────────────────────────────── */
+.funnel{display:flex;flex-direction:column;gap:3px;}
+.funnel-row{display:flex;align-items:center;gap:12px;}
+.funnel-lbl{width:110px;font-size:11px;font-weight:600;text-align:right;flex-shrink:0;}
+.funnel-bar-bg{flex:1;background:var(--surface2);border-radius:5px;overflow:hidden;height:30px;position:relative;}
+.funnel-bar-fill{height:100%;display:flex;align-items:center;padding-left:10px;color:#fff;font-family:var(--mono);font-size:11.5px;font-weight:600;border-radius:5px;transition:width .4s;white-space:nowrap;}
+.funnel-meta{width:150px;font-size:10px;color:var(--muted);flex-shrink:0;}
+
+/* ── ALERTS / INSIGHTS ─────────────────── */
+.alert-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:7px;margin-bottom:7px;font-size:12px;line-height:1.5;}
+.alert-item.crit{background:var(--red-bg);border:1px solid var(--red-border);}
+.alert-item.warn{background:var(--amber-bg);border:1px solid var(--amber-border);}
+.alert-item.info{background:var(--blue-bg);border:1px solid var(--blue-border);}
+.alert-icn{font-size:14px;flex-shrink:0;}
+.insight-item{padding:10px 12px;border-left:3px solid var(--blue);background:var(--surface2);border-radius:0 6px 6px 0;margin-bottom:8px;font-size:12.5px;line-height:1.6;}
+.insight-item b{color:var(--blue);}
+
+/* ── MISC ──────────────────────────────── */
+.btn-sm{font-size:10.5px;font-family:var(--mono);padding:5px 11px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
+.btn-sm:hover{background:var(--border);}
+.scorecard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.sc-card{background:var(--surface2);border-radius:8px;padding:12px;border-left:4px solid var(--dim);}
+.sc-name{font-weight:600;font-size:12px;margin-bottom:3px;}
+.sc-score{font-family:var(--mono);font-size:22px;font-weight:700;}
+.sc-sub{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.empty-state{text-align:center;padding:40px;color:var(--dim);font-size:12px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--surface);border-radius:10px;max-width:1100px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-weight:700;font-size:14px;}
+.modal-close{font-size:20px;background:none;border:none;color:var(--muted);line-height:1;}
+.modal-body{padding:0;overflow:auto;}
+.tag-pill{display:inline-block;font-size:10px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border2);padding:2px 8px;border-radius:10px;margin:1px 3px 1px 0;}
+.reco-tag{font-size:10px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:4px;}
+.progress-mini{background:var(--surface2);border-radius:3px;height:5px;overflow:hidden;margin-top:3px;}
+.progress-mini-fill{height:100%;}
+.filter-bar input[type=date]{font-size:11px;padding:5px 6px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
+.filter-bar-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;}
+.filter-toggle{font-size:10px;font-family:var(--mono);color:var(--muted);background:none;border:1px solid var(--border2);padding:4px 9px;border-radius:5px;}
+.priority-chip{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;color:#fff;}
+.age-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.tab-desc{font-size:11.5px;color:var(--muted);margin-bottom:14px;padding:9px 12px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:7px;}
+.sort-controls{display:flex;gap:6px;align-items:center;margin-bottom:2px;}
+.sort-controls select{font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
+.global-date-bar{background:var(--text);color:#fff;padding:8px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:48px;z-index:260;}
+body.dark .global-date-bar{background:#0c0b0a;}
+.gdb-label{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;margin-right:2px;}
+.gdb-btn{font-size:10.5px;font-family:var(--mono);color:rgba(255,255,255,.6);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:4px 10px;border-radius:14px;white-space:nowrap;}
+.gdb-btn:hover{background:rgba(255,255,255,.14);color:#fff;}
+.gdb-btn.active{background:#f59e0b;color:#1a1916;border-color:#f59e0b;font-weight:700;}
+.gdb-select{font-size:10.5px;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;}
+.gdb-active-pill{margin-left:auto;font-family:var(--mono);font-size:10.5px;background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25);padding:4px 12px;border-radius:14px;white-space:nowrap;}
+.gdb-custom{display:flex;gap:5px;align-items:center;}
+.gdb-custom input[type=date]{font-size:10.5px;padding:4px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;}
+.snap-pill{font-family:var(--mono);font-size:9.5px;background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);padding:2px 8px;border-radius:10px;}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.cmp-card{background:var(--surface2);border-radius:8px;padding:12px;}
+.cmp-kpi{font-size:10px;font-family:var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.cmp-vals{display:flex;align-items:baseline;gap:8px;}
+.cmp-today{font-family:var(--mono);font-size:19px;font-weight:700;}
+.cmp-yest{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.cmp-change{font-family:var(--mono);font-size:11px;font-weight:700;margin-top:4px;}
+.cmp-up{color:var(--green);}.cmp-down{color:var(--red);}.cmp-flat{color:var(--muted);}
+.consistency-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.consistency-day{width:100px;font-size:11px;font-family:var(--mono);flex-shrink:0;}
+.consistency-bar-bg{flex:1;background:var(--surface2);border-radius:5px;height:18px;overflow:hidden;}
+.consistency-bar-fill{height:100%;display:flex;align-items:center;padding-left:8px;color:#fff;font-size:10px;font-family:var(--mono);font-weight:700;}
+.consistency-pct{width:110px;text-align:right;font-family:var(--mono);font-size:11px;flex-shrink:0;}
+.range-toggle{display:flex;gap:6px;}
+.range-toggle button{font-size:10.5px;font-family:var(--mono);padding:5px 11px;border-radius:5px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
+.range-toggle button.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.timeline-col{flex:1;background:var(--surface2);border-radius:8px;padding:12px;}
+.timeline-col-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:8px;}
+.prob-tier{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 9px;border-radius:10px;color:#fff;}
+.prob-veryhigh{background:#c8352a;}.prob-high{background:#1a6b3a;}.prob-medium{background:#b85c00;}.prob-low{background:#d2691e;}.prob-verylow{background:#6b6860;}
+.journey-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;}
+.journey-step{flex:1;min-width:120px;background:var(--surface2);border-radius:8px;padding:12px;text-align:center;position:relative;}
+.journey-step:not(:last-child)::after{content:'→';position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:14px;}
+.journey-step-title{font-size:10px;font-family:var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+.journey-step-val{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue);}
+.exec-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:16px;}
+</style>
+<body>
+
+<!-- ═══════════════════ UPLOAD / SYNC SCREEN ═══════════════════ -->
+<div id="uploadScreen">
+  <div class="upload-logo">AAALAY · DAILY SALES COMMAND CENTER</div>
+  <div class="upload-card">
+    <div class="upload-title" id="syncTitle">📡 Connecting to Live Data Source…</div>
+    <div class="upload-sub" id="syncSub">Pulling today's Meritto CRM export from the linked Google Sheet. All 12 tabs — funnel, follow-up queue, agent scores, NR recovery, SLA, geography — rebuild automatically.</div>
+    <div class="countdown-strip" id="uploadCountdown"></div>
+    <div class="progress-wrap" id="progressWrap" style="display:block;">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%;"></div></div>
+      <div class="progress-text" id="progressText">Reaching data source…</div>
+    </div>
+    <div id="syncErrorBox" style="display:none;margin-top:14px;padding:14px 16px;background:rgba(200,53,42,.12);border:1px solid rgba(200,53,42,.3);border-radius:8px;text-align:left;">
+      <div style="font-family:var(--mono);font-size:11px;color:#e8887f;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">⚠ Live sync failed</div>
+      <div style="font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.6;margin-bottom:12px;" id="syncErrorMsg">Could not reach the data source.</div>
+      <button class="load-btn ready" id="retrySyncBtn" style="width:auto;padding:9px 20px;font-size:12px;">↻ Retry Now</button>
+    </div>
+    <details style="margin-top:22px;text-align:left;">
+      <summary style="cursor:pointer;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.04em;text-transform:uppercase;">Advanced — upload a CSV file manually instead</summary>
+      <div style="margin-top:14px;">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">📂</div>
+          <div class="drop-label">Drop CSV here or click to browse</div>
+          <div class="drop-hint">.csv exported from Meritto CRM</div>
+          <input type="file" id="fileInput" accept=".csv">
+        </div>
+        <div class="file-name-display" id="fileNameDisplay"></div>
+        <button class="load-btn" id="loadBtn">Build Command Center →</button>
+      </div>
+    </details>
+    <div class="col-note">
+      <div class="col-note-title">Field definitions used throughout</div>
+      <div class="col-note-body"><code>User Registration Date</code> = the exact moment the enquiry entered Meritto — this, not the assignment date, is the anchor for every Lead Age / Response Time / SLA / Freshness / Ageing calculation in this dashboard. Also uses <code>Lead Owner</code>, <code>First/Previous Lead Owner</code>, <code>First Lead Owner Assigned Date</code>, <code>Lead Origin</code>, <code>Primary Traffic Channel</code>, <code>Publisher Name</code>, <code>Registration Campaign</code>, <code>Last/First User Activity</code>, <code>Lead Stage/Sub Stage</code>, <code>Lead Follow-up Date</code>, <code>Lead Remark</code>, <code>Re-assigned(By/On)</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+<div id="dashboard" style="display:none;">
+  <div class="nav">
+    <div class="nav-brand">AAALAY · CMD CENTER</div>
+    <div class="nav-tabs" id="navTabs"></div>
+    <div class="nav-right">
+      <span class="file-pill"><span class="live-dot"></span><span id="fileInfoPill">—</span></span>
+      <button class="icon-btn" id="syncNowBtn" title="Fetch latest data from Google Sheet now">⟳ Sync Now</button>
+      <button class="icon-btn" id="dataCheckBtn" title="See how your sheet's columns mapped to the dashboard fields">🔍 Data Check</button>
+      <button class="icon-btn" id="darkToggle">🌙 Dark</button>
+      
+    </div>
+  </div>
+  <div class="verdict-strip" id="verdictStrip"></div>
+  <div id="dataWarningBar" style="display:none;align-items:center;gap:8px;background:var(--amber-bg);border-bottom:1px solid var(--amber-border);color:var(--amber);font-size:11.5px;padding:8px 24px;font-weight:600;"></div>
+  <div class="global-date-bar" id="globalDateBar"></div>
+  <div class="filter-bar" id="filterBar"></div>
+
+  <div class="modal-overlay" id="diagModalOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">🔍 Data Check — Sheet Column Mapping</div>
+        <button class="modal-close" id="diagModalClose">×</button>
+      </div>
+      <div class="modal-body" id="diagModalBody"></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="tab-content active" id="tab-warroom"></div>
+    <div class="tab-content" id="tab-funnel"></div>
+    <div class="tab-content" id="tab-followup"></div>
+    <div class="tab-content" id="tab-agents"></div>
+    <div class="tab-content" id="tab-ageing"></div>
+    <div class="tab-content" id="tab-hot"></div>
+    <div class="tab-content" id="tab-pipeline"></div>
+    <div class="tab-content" id="tab-nr"></div>
+    <div class="tab-content" id="tab-sla"></div>
+    <div class="tab-content" id="tab-geo"></div>
+    <div class="tab-content" id="tab-source"></div>
+    <div class="tab-content" id="tab-planner"></div>
+    <div class="tab-content" id="tab-daily"></div>
+    <div class="tab-content" id="tab-booking"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">—</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// PART 0 — CONSTANTS & STATE
+// ══════════════════════════════════════════════════════
+const COLLEGE_OPEN = new Date(2026,7,3); // 3 Aug 2026
+let RAW = [];
+let LEADS = [];
+let ASOF = new Date();
+let charts = {};
+let TOTAL_TARGET = 9300, OUTSIDE_TARGET = 5000;
+let GLOBAL_DATE_FIELD = 'regDate';
+let GLOBAL_RANGE = null; // {from:Date, to:Date} or null = All
+let GLOBAL_RANGE_LABEL = 'All Dates';
+let COMPARISON_MODE = 'none'; // none | todayVsYesterday | last7VsPrev7 | thisWeekVsLastWeek | thisMonthVsLastMonth
+let TREND_WINDOW = 7; // 7 | 15 | 30
+const SNAPSHOT_KEY = 'aaalay_daily_snapshots_v1';
+const DATE_FIELD_LABELS = {
+  regDate:'Lead Registration Date', followup:'Lead Follow-up Date', lastActivity:'Last User Activity Date',
+  firstActivity:'First User Activity Date', firstOwnerAssigned:'First Lead Owner Assigned Date',
+  regAttempt:'Registration Attempt Date', reassignedOn:'Reassigned On'
+};
+
+const STAGE_COLORS = {
+  'Untouched':'#a8a59e','Prospect':'#1a4b8c','Warm Lead - Decision Pending':'#b85c00',
+  'Hot Lead':'#c8352a','Cold Lead':'#6b6860','Not Responding':'#7c3aed',
+  'Payment':'#1a6b3a','Payment - Non Mit':'#2f9e5a','Lost':'#42403a','Support':'#0891b2'
+};
+function stageColor(s){return STAGE_COLORS[s]||'#8a8780';}
+
+// ══════════════════════════════════════════════════════
+// PART 1 — HELPERS
+// ══════════════════════════════════════════════════════
+function clean(v){ if(v===undefined||v===null) return ''; v=String(v).trim(); return (v==='Na'||v==='NA'||v==='N/A'||v==='-')?'':v; }
+function num(v){ v=clean(v); if(v==='') return 0; const n=parseFloat(v.replace(/[^\d.\-]/g,'')); return isNaN(n)?0:n; }
+function parseDT(s){
+  s=clean(s); if(!s) return null;
+  // D/M/YYYY, H:MM(:SS) AM/PM — original Meritto export format
+  const m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([APap][Mm])/);
+  if(m){
+    let [,dd,mm,yyyy,hh,mi,se,ap]=m;
+    hh=parseInt(hh); const isPm=ap.toLowerCase()==='pm';
+    if(isPm && hh<12) hh+=12; if(!isPm && hh===12) hh=0;
+    const d=new Date(parseInt(yyyy),parseInt(mm)-1,parseInt(dd),hh,parseInt(mi),se?parseInt(se):0);
+    return isNaN(d.getTime())?null:d;
+  }
+  // D/M/YYYY only
+  const m2=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m2){ const [,dd,mm,yyyy]=m2; const d=new Date(parseInt(yyyy),parseInt(mm)-1,parseInt(dd)); return isNaN(d.getTime())?null:d; }
+  // D/M/YYYY H:MM(:SS) 24-hour, no AM/PM — common when Google Sheets reformats a datetime cell
+  const m3=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if(m3){ const [,dd,mm,yyyy,hh,mi,se]=m3; const d=new Date(+yyyy,+mm-1,+dd,+hh,+mi,se?+se:0); return isNaN(d.getTime())?null:d; }
+  // ISO YYYY-MM-DD[ T]HH:MM(:SS) — Sheets/Apps Script often exports in this form
+  const m4=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(m4){ const [,yyyy,mm,dd,hh,mi,se]=m4; const d=new Date(+yyyy,+mm-1,+dd,+hh,+mi,se?+se:0); return isNaN(d.getTime())?null:d; }
+  // ISO date only YYYY-MM-DD
+  const m5=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m5){ const [,yyyy,mm,dd]=m5; const d=new Date(+yyyy,+mm-1,+dd); return isNaN(d.getTime())?null:d; }
+  // D-Mon-YYYY [H:MM(:SS)[AM/PM]] — e.g. 10-Jul-2026 or 10-Jul-2026 2:30 PM
+  const m6=s.match(/^(\d{1,2})-([A-Za-z]{3,9})-(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([APap][Mm])?)?$/);
+  if(m6){
+    const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+    const mo=months[m6[2].slice(0,3).toLowerCase()];
+    if(mo!==undefined){
+      let hh=m6[4]?parseInt(m6[4]):0; const mi=m6[5]?parseInt(m6[5]):0; const se=m6[6]?parseInt(m6[6]):0;
+      if(m6[7]){ const isPm=m6[7].toLowerCase()==='pm'; if(isPm&&hh<12) hh+=12; if(!isPm&&hh===12) hh=0; }
+      const d=new Date(+m6[3],mo,+m6[1],hh,mi,se); return isNaN(d.getTime())?null:d;
+    }
+  }
+  // Raw Google Sheets serial date number (days since 30 Dec 1899) — happens if a date
+  // cell gets exported without formatting applied
+  if(/^\d{4,6}(\.\d+)?$/.test(s)){
+    const serial=parseFloat(s);
+    if(serial>20000 && serial<80000){
+      const epoch=Date.UTC(1899,11,30);
+      const d=new Date(epoch + Math.round(serial*86400000));
+      return isNaN(d.getTime())?null:d;
+    }
+  }
+  return null;
+}
+function daysBetween(a,b){ if(!a||!b) return null; return Math.floor((b-a)/86400000); }
+function hoursBetween(a,b){ if(!a||!b) return null; return (b-a)/3600000; }
+function fmtDate(d){ if(!d) return '—'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}); }
+function fmtDateTime(d){ if(!d) return '—'; return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
+function pct(a,b){ return b>0 ? Math.round((a/b)*1000)/10 : 0; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function avg(arr){ return arr.length? arr.reduce((a,b)=>a+b,0)/arr.length : 0; }
+function round1(n){ return Math.round(n*10)/10; }
+function dayKey(d){ if(!d) return null; return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function startOfDay(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0); }
+function endOfDay(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999); }
+function addDays(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function startOfWeek(d){ const day=d.getDay(); const diff=(day===0?6:day-1); return startOfDay(addDays(d,-diff)); } // Monday start
+function startOfMonth(d){ return new Date(d.getFullYear(),d.getMonth(),1); }
+function endOfMonth(d){ return new Date(d.getFullYear(),d.getMonth()+1,0,23,59,59,999); }
+function fmtDayLabel(key){ const [y,mo,da]=key.split('-').map(Number); return new Date(y,mo-1,da).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
+
+function parseFollowups(raw){
+  raw=clean(raw); if(!raw) return [];
+  const out=[]; const re=/(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}\s*[APap][Mm])\s*\(([a-zA-Z]+)\)/g;
+  let m; while((m=re.exec(raw))){ const d=parseDT(m[1]); if(d) out.push({date:d,status:m[2].toLowerCase()}); }
+  return out;
+}
+const PUNE_DISTRICT_HINTS=['pimpri','chinchwad','hinjewadi','wagholi','hadapsar','baner','kothrud','wakad','chakan','talegaon','lonavala','khadki','dehu','pune rural','pune district','alandi','bhosari','moshi','chikhli','ravet','akurdi'];
+// Guard list: Indian state/UT names. If a column that got matched to a "person"
+// field (Lead Owner / First Lead Owner / Previous Lead Owner) turns out to be
+// mostly full of these values, it's actually a State column that was
+// mis-mapped — reject that match rather than silently showing state names
+// where counsellor names should be. See rejectIfLooksLikeState() below.
+const INDIAN_STATE_NAMES=['andhra pradesh','arunachal pradesh','assam','bihar','chhattisgarh','goa','gujarat','haryana','himachal pradesh','jharkhand','karnataka','kerala','madhya pradesh','maharashtra','manipur','meghalaya','mizoram','nagaland','odisha','punjab','rajasthan','sikkim','tamil nadu','telangana','tripura','uttar pradesh','uttarakhand','west bengal','andaman and nicobar','chandigarh','dadra and nagar haveli','daman and diu','delhi','jammu and kashmir','ladakh','lakshadweep','puducherry','nct of delhi'];
+const PERSON_FIELDS_NEEDING_GUARD=['Lead Owner','First Lead Owner','Previous Lead Owner'];
+
+// ══════════════════════════════════════════════════════
+// PART 1B — HEADER DETECTION & ALIAS MAPPING
+// A Google Sheet that's manually maintained/copied often has column headers
+// that are re-worded, re-ordered, missing a title row offset, etc. compared
+// to a raw Meritto export. This layer finds the header row wherever it is,
+// then fuzzy-matches each expected field to whatever the sheet actually
+// calls it, so "Owner"/"Counsellor"/"Agent" all still resolve to the
+// canonical "Lead Owner" field the rest of the dashboard reads from.
+// ══════════════════════════════════════════════════════
+const FIELD_ALIASES = {
+  'User Registration Date': ['user registration date','registration date','reg date','lead registration date','date of registration','enquiry date','created date','created on','lead date'],
+  'Lead Assignment Date': ['lead assignment date','assignment date','assigned date'],
+  'First Lead Owner Assigned Date': ['first lead owner assigned date','first owner assigned date','first assigned date'],
+  'Last User Activity Date': ['last user activity date','last activity date','last user activity'],
+  'Last Lead Activity Date': ['last lead activity date','last lead activity'],
+  'Last Modified Date': ['last modified date','last modified','modified date','last updated','updated date','update date'],
+  'First User Touch Point Time': ['first user touch point time','first touch point time','first contact time'],
+  'First User Activity Date': ['first user activity date','first activity date'],
+  'Payment Date': ['payment date','date of payment','admission date'],
+  'Registration Attempt Date': ['registration attempt date','reg attempt date'],
+  'Lead Follow-Up Date': ['lead follow-up date','lead followup date','follow up date','followup date','next follow up','next followup','followup dates'],
+  'Lead Owner': ['lead owner','owner','current owner','assigned to','counsellor','counsellor name','agent','agent name','assigned counsellor','handled by','sales owner','sales agent'],
+  'Lead Stage': ['lead stage','current stage'],
+  'State': ['state','lead state'],
+  'City': ['city','lead city'],
+  'Amount Paid': ['amount paid','fees paid','payment amount','paid amount'],
+  'Booking History': ['booking history','booking status','booking'],
+  'Re-assigned': ['re-assigned','reassigned','is reassigned','re assigned','re assigned yn'],
+  'Registered Name': ['registered name','name','lead name','student name','full name','candidate name'],
+  'Registered Email': ['registered email','email','email id','email address'],
+  'Registered Mobile': ['registered mobile','mobile','mobile number','phone','phone number','contact number','mobile no'],
+  'First Lead Owner': ['first lead owner','first owner','original owner'],
+  'Previous Lead Owner': ['previous lead owner','prev owner','previous owner'],
+  'First Lead Stage': ['first lead stage','first stage'],
+  'Previous Lead Stage': ['previous lead stage','prev stage'],
+  'Lead Sub Stage': ['lead sub stage','sub stage','substage'],
+  'First User Touch Point Status': ['first user touch point status','first touch status'],
+  'Notes Count': ['notes count','no of notes','number of notes','notescount'],
+  'Followup Count': ['followup count','follow up count','no of followups','number of followups'],
+  'Outbound Success': ['outbound success','outbound successful','outbound connected'],
+  'Outbound Missed': ['outbound missed','outbound not connected'],
+  'Total Outbound': ['total outbound','outbound total','outbound calls'],
+  'Inbound Success': ['inbound success','inbound successful','inbound connected'],
+  'Inbound Missed': ['inbound missed','inbound not connected'],
+  'Total Inbound': ['total inbound','inbound total','inbound calls'],
+  'Stage Change Count': ['stage change count','no of stage changes'],
+  'Re-assigned By': ['re-assigned by','reassigned by'],
+  'Re-assigned On': ['re-assigned on','reassigned on','reassigned date'],
+  'Programme Name': ['programme name','program name','course name','course'],
+  'Enrolled Program': ['enrolled program','enrolled programme'],
+  'Primary Traffic Channel': ['primary traffic channel','traffic channel','channel'],
+  'Latest Traffic Channel': ['latest traffic channel'],
+  'Publisher Name': ['publisher name','publisher','source publisher'],
+  'Lead Origin(Primary)': ['lead origin(primary)','lead origin','origin'],
+  'Primary Registration Campaign': ['primary registration campaign','registration campaign','campaign','campaign name'],
+  'Conversion Status': ['conversion status'],
+  'Lead Remark': ['lead remark','remark','remarks','remark status','comment','comments','last remark','notes text'],
+  'Lead Age': ['lead age','lead age days'],
+  'Lead Id': ['lead id','leadid','id','lead number','enquiry id']
+};
+function normHeader(s){ return String(s==null?'':s).toLowerCase().replace(/^\uFEFF/,'').replace(/[_\-\/]+/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim(); }
+function buildHeaderMap(headerRow){
+  const used=new Set(); const map={};
+  const normHeaders=headerRow.map(normHeader);
+  // pass 1 — exact normalized match
+  Object.keys(FIELD_ALIASES).forEach(canon=>{
+    const aliases=FIELD_ALIASES[canon].map(normHeader).concat([normHeader(canon)]);
+    for(let i=0;i<normHeaders.length;i++){
+      if(used.has(i)||!normHeaders[i]) continue;
+      if(aliases.includes(normHeaders[i])){ map[canon]=i; used.add(i); break; }
+    }
+  });
+  // pass 2 — contains match, for headers worded slightly differently
+  Object.keys(FIELD_ALIASES).forEach(canon=>{
+    if(map[canon]!==undefined) return;
+    const aliases=FIELD_ALIASES[canon].map(normHeader).concat([normHeader(canon)]);
+    for(let i=0;i<normHeaders.length;i++){
+      if(used.has(i)||!normHeaders[i]) continue;
+      if(aliases.some(a=>a.length>=4 && (normHeaders[i].includes(a)||a.includes(normHeaders[i])))){ map[canon]=i; used.add(i); break; }
+    }
+  });
+  return map;
+}
+function detectHeaderRowIndex(matrix){
+  let best=0,bestScore=-1;
+  for(let r=0;r<Math.min(10,matrix.length);r++){
+    const score=Object.keys(buildHeaderMap(matrix[r])).length;
+    if(score>bestScore){ bestScore=score; best=r; }
+  }
+  return {index:best, score:bestScore};
+}
+// Safety net: even if a column's HEADER text fuzzy-matched "Lead Owner" (or
+// First/Previous Lead Owner), the column's actual CONTENT might really be a
+// State column (this is the exact bug that was previously reported — Owner
+// showing state names). Before trusting a person-field match, sample its
+// values; if most of them are recognizable Indian state names rather than
+// person names, reject the match entirely so it shows as unmapped/blank
+// (and flagged in Data Check) instead of silently displaying wrong data.
+function rejectStateLeakInPersonFields(headerMap, dataRows){
+  PERSON_FIELDS_NEEDING_GUARD.forEach(canon=>{
+    const idx=headerMap[canon];
+    if(idx===undefined) return;
+    const sample=dataRows.slice(0,60).map(r=>String(r[idx]==null?'':r[idx]).trim().toLowerCase()).filter(Boolean);
+    if(sample.length<5) return;
+    const stateLike=sample.filter(v=>INDIAN_STATE_NAMES.includes(v)).length;
+    if(stateLike/sample.length>=0.5){
+      console.warn('[Sync] Rejected "'+canon+'" match — matched column looks like a State column (content check), not counsellor names.');
+      delete headerMap[canon];
+    }
+  });
+}
+// Converts a raw 2D array (from Papa.parse with header:false) into row objects
+// keyed both by their original sheet headers AND by the canonical field names
+// normalizeRows() expects — so minor header wording differences don't silently
+// drop data.
+function processRawTable(matrix){
+  if(!matrix || !matrix.length) return {rows:[], headerRow:[], headerMap:{}, headerRowIdx:0, droppedGhostRows:0};
+  const {index:headerRowIdx}=detectHeaderRowIndex(matrix);
+  const headerRow=matrix[headerRowIdx].map(h=>String(h==null?'':h).replace(/^\uFEFF/,'').trim());
+  const headerMap=buildHeaderMap(headerRow);
+  const dataRowsRaw=matrix.slice(headerRowIdx+1).filter(r=>r.some(c=>String(c==null?'':c).trim()!==''));
+  rejectStateLeakInPersonFields(headerMap, dataRowsRaw);
+  const dataRows=dataRowsRaw;
+  const allRows=dataRows.map(r=>{
+    const obj={};
+    headerRow.forEach((h,i)=>{ if(h) obj[h]=r[i]!==undefined?r[i]:''; });
+    Object.keys(FIELD_ALIASES).forEach(canon=>{
+      const idx=headerMap[canon];
+      if(idx!==undefined) obj[canon]=r[idx]!==undefined?r[idx]:'';
+    });
+    return obj;
+  });
+  // Guard against a secondary block/section living in the same sheet tab
+  // (e.g. a "leads pending by zone" summary appended below the real data,
+  // or stray blank rows) being ingested as if it were real per-lead records.
+  // A genuine lead row always has at least a name, a mobile number, or a
+  // lead ID — if a row has NONE of those, it isn't a real lead and gets
+  // dropped here rather than flooding every tab with thousands of ghost
+  // "(no name) / Unassigned / null age" rows that corrupt every KPI.
+  const hasIdentity=(r)=>{
+    return String(r['Registered Name']||'').trim()!=='' ||
+           String(r['Registered Mobile']||'').trim()!=='' ||
+           String(r['Lead Id']||'').trim()!=='';
+  };
+  const rows=allRows.filter(hasIdentity);
+  const droppedGhostRows=allRows.length-rows.length;
+  if(droppedGhostRows>0) console.warn('[Sync] Dropped '+droppedGhostRows+' row(s) with no name/mobile/lead-id — likely a stray block in the sheet, not real leads.');
+  return {rows, headerRow, headerMap, headerRowIdx, droppedGhostRows};
+}
+function computeSyncDiagnostics(rows, headerRow, headerMap, droppedGhostRows){
+  const total=rows.length;
+  const fieldStats=Object.keys(FIELD_ALIASES).map(canon=>{
+    const idx=headerMap[canon];
+    let filled=0;
+    if(idx!==undefined) rows.forEach(r=>{ if(String(r[canon]==null?'':r[canon]).trim()!=='') filled++; });
+    return {canon, matchedHeader: idx!==undefined? headerRow[idx] : null, filled, pct: total? Math.round(filled/total*100) : 0};
+  });
+  return {total, headerRow, fieldStats, droppedGhostRows:droppedGhostRows||0};
+}
+let LAST_SYNC_DIAG=null;
+
+// ══════════════════════════════════════════════════════
+// PART 2 — NORMALIZE CSV ROWS
+// ══════════════════════════════════════════════════════
+function normalizeRows(rows){
+  let maxTs=0;
+  const leads=rows.map((r,i)=>{
+    const get=(k)=>clean(r[k]);
+    const regDate=parseDT(r['User Registration Date']);
+    const assignDate=parseDT(r['Lead Assignment Date']);
+    const firstOwnerAssignDate=parseDT(r['First Lead Owner Assigned Date']);
+    const lastUserAct=parseDT(r['Last User Activity Date']);
+    const lastLeadAct=parseDT(r['Last Lead Activity Date']);
+    const lastModified=parseDT(r['Last Modified Date']);
+    const firstUserAct=parseDT(r['First User Touch Point Time']) || parseDT(r['First User Activity Date']);
+    const paymentDate=parseDT(r['Payment Date']);
+    const regAttemptDate=parseDT(r['Registration Attempt Date']);
+    [regDate,assignDate,lastUserAct,lastLeadAct,lastModified,paymentDate,regAttemptDate].forEach(d=>{ if(d && d.getTime()>maxTs) maxTs=d.getTime(); });
+    const fu=parseFollowups(r['Lead Follow-Up Date']);
+    const owner=get('Lead Owner')||'Unassigned';
+    const stage=get('Lead Stage')||'Untouched';
+    let state=get('State'); if(!state || state==='State Not Available') state='Not Available';
+    let city=get('City'); if(!city || city==='City Not Available') city='Not Available';
+    const amountPaid=num(r['Amount Paid']);
+    const bookingHistory=get('Booking History');
+    const reassigned=(get('Re-assigned').toLowerCase()==='yes');
+    return {
+      id:i, name:get('Registered Name')||'(no name)', email:get('Registered Email'), mobile:get('Registered Mobile'),
+      owner, firstOwner:get('First Lead Owner')||owner, prevOwner:get('Previous Lead Owner'),
+      firstOwnerAssignDate,
+      stage, firstStage:get('First Lead Stage')||stage, prevStage:get('Previous Lead Stage'), subStage:get('Lead Sub Stage'),
+      regDate, assignDate, lastUserAct, lastLeadAct, lastModified, firstUserAct, paymentDate, regAttemptDate,
+      firstTouchStatus:get('First User Touch Point Status'),
+      followups:fu,
+      hasUpcoming:fu.some(f=>f.status==='upcoming'), hasOverdue:fu.some(f=>f.status==='overdue'),
+      completedCount:fu.filter(f=>f.status==='completed').length,
+      nextFollowup: fu.filter(f=>f.status==='upcoming').sort((a,b)=>a.date-b.date)[0]?.date || null,
+      overdueSince: fu.filter(f=>f.status==='overdue').sort((a,b)=>b.date-a.date)[0]?.date || null,
+      firstFollowupDate: fu.length? fu.reduce((mn,f)=>f.date<mn?f.date:mn, fu[0].date) : null,
+      notesCount:num(r['Notes Count']), followupCount:num(r['Followup Count']),
+      outboundSuccess:num(r['Outbound Success']), outboundMissed:num(r['Outbound Missed']), totalOutbound:num(r['Total Outbound']),
+      inboundSuccess:num(r['Inbound Success']), inboundMissed:num(r['Inbound Missed']), totalInbound:num(r['Total Inbound']),
+      stageChangeCount:num(r['Stage Change Count']),
+      reassigned, reassignedBy:get('Re-assigned By'), reassignedOn:parseDT(r['Re-assigned On']),
+      state, city,
+      programme:get('Programme Name')||get('Enrolled Program')||'Not Specified',
+      trafficChannel:get('Primary Traffic Channel')||get('Latest Traffic Channel')||'Unknown',
+      publisher:get('Publisher Name')||'Unknown',
+      leadOrigin:get('Lead Origin(Primary)')||'Unknown',
+      campaign:get('Primary Registration Campaign')||'Unknown',
+      conversionStatus:get('Conversion Status'),
+      remark:get('Lead Remark'),
+      amountPaid, bookingHistory,
+      leadAgeRaw:get('Lead Age'),
+      leadId:get('Lead Id')||('row'+i)
+    };
+  });
+  return {leads, asOf: maxTs? new Date(maxTs) : new Date()};
+}
+
+// ══════════════════════════════════════════════════════
+// PART 3 — CLASSIFICATION
+// ══════════════════════════════════════════════════════
+function isPaid(l){ return l.stage.startsWith('Payment') || l.amountPaid>0 || (l.bookingHistory && l.bookingHistory!==''); }
+function isLost(l){ return l.stage==='Lost'; }
+function isActive(l){ return !isPaid(l) && !isLost(l); }
+
+// ══════════════════════════════════════════════════════
+// BOOKING INTELLIGENCE — single source of truth
+// ══════════════════════════════════════════════════════
+// A lead counts as a booking ONLY when its Lead Stage is exactly "Payment"
+// or "Payment - Non Mit". The day it counts on is its LAST USER ACTIVITY DATE
+// (the day the owner actually updated the stage) — NEVER the Lead Registration
+// Date. Every KPI, chart, filter, table, timeline and search inside the
+// Booking Intelligence tab must go through these two functions so there is
+// exactly one place that defines "is this a booking" and "which day is it on".
+function isBooking(l){ return l.stage==='Payment' || l.stage==='Payment - Non Mit'; }
+function getBookingDate(l){ return l.lastUserAct || null; }
+
+// Back-compat aliases used throughout the Booking Intelligence tab — kept as
+// thin wrappers around isBooking()/getBookingDate() so there is no second
+// definition anywhere to drift out of sync.
+function isBookingDone(l){ return isBooking(l); }
+function bookingDate(l){ return getBookingDate(l); }
+function isPaymentStageLead(l){ return isBooking(l); }
+function dailyBookingCountDate(l){ return getBookingDate(l); }
+
+function isBookingInDateRange(l,from,to){ const d=getBookingDate(l); return isBooking(l) && d && d>=from && d<=to; }
+function filterBookingsByDate(leads,from,to){ return leads.filter(l=>isBookingInDateRange(l,from,to)); }
+
+// "Days to booking" is a duration metric (Registration → Booking), distinct from
+// which day the booking is counted on. It legitimately still needs regDate as
+// its start point — this does NOT reintroduce Registration Date as the booking date.
+function daysToBooking(l){ const bd=getBookingDate(l); if(!l.regDate||!bd) return null; return Math.max(0,daysBetween(l.regDate,bd)); }
+function bucket(l){
+  if(isPaid(l)) return 'Admission';
+  switch(l.stage){
+    case 'Hot Lead': return 'Hot'; case 'Warm Lead - Decision Pending': return 'Warm';
+    case 'Cold Lead': return 'Cold'; case 'Not Responding': return 'NR';
+    case 'Prospect': return 'Prospect'; case 'Lost': return 'Lost'; case 'Untouched': return 'Untouched';
+    default: return 'Other';
+  }
+}
+function leadAgeDays(l){
+  if(l.regDate) return Math.max(0,daysBetween(l.regDate, ASOF));
+  const m=(l.leadAgeRaw||'').match(/(\d+)/); return m? parseInt(m[1]) : null;
+}
+function lastActivityDate(l){
+  const dates=[l.lastUserAct,l.lastLeadAct,l.lastModified].filter(Boolean);
+  return dates.length? new Date(Math.max(...dates.map(d=>d.getTime()))) : null;
+}
+function firstActivityRef(l){ return l.firstUserAct || l.firstFollowupDate || null; }
+function responseTimeHours(l){ const ref=firstActivityRef(l); if(!l.regDate||!ref) return null; return hoursBetween(l.regDate,ref); }
+function contactedWithin24h(l){ const rt=responseTimeHours(l); if(rt===null) return false; return rt<=24; }
+function inactive48h(l){ const la=lastActivityDate(l); if(!la) return true; return hoursBetween(la,ASOF)>=48; }
+function geoClass(l){
+  if(l.state==='Not Available') return 'Unknown';
+  if(l.state!=='Maharashtra') return 'Outside Maharashtra';
+  const c=l.city.toLowerCase();
+  if(c==='pune'||c==='pune city') return 'Pune City';
+  if(PUNE_DISTRICT_HINTS.some(h=>c.includes(h))) return 'Rest of Pune District';
+  return 'Rest of Maharashtra';
+}
+function priorityScore(l){ // for Prospect & Warm pipeline — higher = more urgent
+  const age=leadAgeDays(l)||0;
+  const la=lastActivityDate(l);
+  const daysSinceCall = la? (daysBetween(la,ASOF)||0) : age;
+  let s = age*1.2 + daysSinceCall*2.2 + (l.hasOverdue?20:0) + (!l.hasUpcoming?10:0) + (l.notesCount===0?8:0);
+  return Math.round(Math.min(100,s));
+}
+function recommendNR(l){
+  const calls=l.totalOutbound;
+  const la=lastActivityDate(l);
+  const daysSinceLast = la? (daysBetween(la,ASOF)||0) : (leadAgeDays(l)||0);
+  if(daysSinceLast>=30) return {action:'Archive',tag:'b-grey'};
+  if(daysSinceLast>=20) return {action:'Final Attempt',tag:'b-red'};
+  if(daysSinceLast>=15) return {action:'Senior Counsellor',tag:'b-red'};
+  if(daysSinceLast>=10) return {action:'Parent Call',tag:'b-amber'};
+  if(daysSinceLast>=7) return {action:'Send WhatsApp',tag:'b-amber'};
+  if(calls>=3) return {action:'Retry tomorrow',tag:'b-blue'};
+  return {action:'Call now — attempts too low',tag:'b-blue'};
+}
+
+// ══════════════════════════════════════════════════════
+// PART 4 — LIVE GOOGLE SHEET SYNC (with manual CSV fallback)
+// ══════════════════════════════════════════════════════
+// This dashboard pulls its data straight from a Google Sheet that has been
+// "Published to the web" as CSV. To point this dashboard at a DIFFERENT
+// sheet in future, just replace the link below with your own:
+//   Google Sheet → File → Share → Publish to web → choose "Comma-separated
+//   values (.csv)" → Publish → copy the link → paste it here.
+// This link is not secret — it's already public once a sheet is published
+// to the web this way, so there's no benefit to hiding it in the code.
+const SHEET_CSV_URL = atob('aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2QvZS8yUEFDWC0xdlJfcTJBSlJhbHlJTDJVZXNrZU5aRFlHME9jaDNJTEFmM1J0Tm5Ycy1CRl9pejU3WERzZHU4NFI2b2RJdVl3U2M1NHM1TndfMU1GdlRZNi9wdWI/b3V0cHV0PWNzdg==');
+function _dataSrc(){ return SHEET_CSV_URL+'&_cb='+Date.now(); }
+
+const SYNC_INTERVAL_MS = 60000; // auto-refresh every 60s while dashboard is open
+let syncTimer=null, syncInFlight=false, lastSyncOk=null;
+
+function renderUploadCountdown(){
+  const now=new Date(); const days=Math.max(0,Math.ceil((COLLEGE_OPEN-now)/86400000));
+  document.getElementById('uploadCountdown').innerHTML = `<div class="cd-box"><div class="cd-num">${days}</div><div class="cd-label">Days to College Open</div></div>`;
+}
+renderUploadCountdown();
+
+function setSyncProgress(pct,text){
+  const fill=document.getElementById('progressFill'), txt=document.getElementById('progressText');
+  if(fill) fill.style.width=pct+'%';
+  if(txt) txt.textContent=text;
+}
+function showSyncError(msg){
+  document.getElementById('syncErrorBox').style.display='block';
+  document.getElementById('syncErrorMsg').textContent=msg;
+  document.getElementById('progressWrap').style.display='none';
+  document.getElementById('syncTitle').textContent='⚠ Live Sync Unavailable';
+  document.getElementById('syncSub').textContent='Retry, or use the manual CSV upload below while the connection is restored.';
+}
+function hideSyncError(){
+  document.getElementById('syncErrorBox').style.display='none';
+}
+
+// Shared by both live sheet sync and manual CSV upload: takes the raw 2D
+// array Papa.parse returns with header:false, runs it through header
+// detection + alias mapping, and reports diagnostics so mismatches are
+// visible instead of silently producing blank Owner/Remark/Stage columns.
+function ingestRawMatrix(matrix, sourceLabel){
+  const {rows, headerRow, headerMap, headerRowIdx, droppedGhostRows} = processRawTable(matrix);
+  const diag = computeSyncDiagnostics(rows, headerRow, headerMap, droppedGhostRows);
+  LAST_SYNC_DIAG = diag;
+  const {leads, asOf} = normalizeRows(rows);
+  RAW = leads; ASOF = asOf;
+  updateDataWarningBanner();
+  console.info('[Sync] Header row detected at index '+headerRowIdx+' of '+sourceLabel+'. Field mapping:', headerMap);
+  if(droppedGhostRows>0) console.warn('[Sync] '+droppedGhostRows+' row(s) had no name/mobile/lead-id and were excluded as non-genuine leads.');
+  return {leads, asOf, diag};
+}
+// Core fields that, if largely empty, mean the sheet's headers almost
+// certainly don't line up with what the dashboard expects.
+const CORE_DIAG_FIELDS=['Lead Owner','Lead Stage','Lead Remark','Registered Name','User Registration Date'];
+function diagHasProblem(diag){
+  if(!diag || !diag.total) return false;
+  const coreProblem=CORE_DIAG_FIELDS.some(f=>{
+    const s=diag.fieldStats.find(x=>x.canon===f);
+    return !s || s.matchedHeader===null || s.pct<10;
+  });
+  return coreProblem || (diag.droppedGhostRows||0)>0;
+}
+function updateDataWarningBanner(){
+  const bar=document.getElementById('dataWarningBar');
+  if(!bar) return;
+  if(diagHasProblem(LAST_SYNC_DIAG)){
+    const missing=CORE_DIAG_FIELDS.filter(f=>{
+      const s=LAST_SYNC_DIAG.fieldStats.find(x=>x.canon===f);
+      return !s || s.matchedHeader===null || s.pct<10;
+    });
+    const dropped=LAST_SYNC_DIAG.droppedGhostRows||0;
+    const parts=[];
+    if(missing.length) parts.push(`<b>${missing.length} key column${missing.length>1?'s':''}</b> not mapping from your sheet (${missing.join(', ')}) — data for these will show blank`);
+    if(dropped>0) parts.push(`<b>${dropped} row${dropped>1?'s':''}</b> had no name/mobile/lead-id and were excluded as not being real leads`);
+    bar.innerHTML = `⚠ ${parts.join(' · ')}. <button id="openDiagBtn" style="margin-left:8px;">View Data Check →</button>`;
+    bar.style.display='flex';
+  } else {
+    bar.style.display='none';
+  }
+  const btn=document.getElementById('openDiagBtn'); if(btn) btn.addEventListener('click',openDiagModal);
+}
+function openDiagModal(){
+  const diag=LAST_SYNC_DIAG;
+  if(!diag){ alert('No sync has completed yet.'); return; }
+  const rowsHtml=diag.fieldStats.map(s=>`
+    <tr>
+      <td>${esc(s.canon)}</td>
+      <td>${s.matchedHeader? '✓ '+esc(s.matchedHeader) : '<span style="color:var(--red);">✕ not found</span>'}</td>
+      <td>${s.pct}% (${s.filled}/${diag.total})</td>
+    </tr>`).join('');
+  const detectedHeadersHtml=diag.headerRow.map(h=>`<span class="tag-pill">${esc(h)}</span>`).join('');
+  const droppedNote = (diag.droppedGhostRows||0)>0
+    ? `<div style="margin-bottom:12px;padding:10px 12px;background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:6px;font-size:12px;color:var(--amber);"><b>${diag.droppedGhostRows} row(s)</b> from your sheet had no Registered Name, no Mobile, and no Lead Id — these were excluded from the dashboard entirely since they can't be real leads. This usually means there's a second block/summary/blank section inside the same sheet tab, below or beside your real data.</div>`
+    : '';
+  document.getElementById('diagModalBody').innerHTML = `
+    <div style="padding:16px;">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">This shows how each expected dashboard field mapped to a column in your live Google Sheet. If a field shows <b>✕ not found</b> or a very low fill %, rename that column in your sheet to match (or close to) the expected name.</p>
+      ${droppedNote}
+      <table class="dt" style="width:100%;">
+        <thead><tr><th>Dashboard expects</th><th>Matched sheet column</th><th>Rows filled</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div style="margin-top:16px;">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">All ${diag.headerRow.length} column headers detected in your sheet</div>
+        ${detectedHeadersHtml}
+      </div>
+    </div>`;
+  document.getElementById('diagModalOverlay').classList.add('show');
+}
+
+// isInitial=true  → runs on first page load, shows the upload/sync screen
+// isInitial=false → silent background refresh once dashboard is already live
+function syncFromSheet(isInitial){
+  if(syncInFlight) return;
+  syncInFlight=true;
+  if(isInitial){
+    hideSyncError();
+    document.getElementById('syncTitle').textContent='📡 Connecting to Live Data Source…';
+    document.getElementById('syncSub').textContent="Pulling today's Meritto CRM export from the linked Google Sheet.";
+    document.getElementById('progressWrap').style.display='block';
+    setSyncProgress(20,'Reaching data source…');
+  } else {
+    const pill=document.getElementById('syncNowBtn'); if(pill) pill.textContent='⟳ Syncing…';
+  }
+  Papa.parse(_dataSrc(), {
+    download:true, header:false, skipEmptyLines:true, dynamicTyping:false,
+    complete:(res)=>{
+      syncInFlight=false;
+      if(!res.data || !res.data.length){
+        return handleSyncFailure(isInitial, 'The Google Sheet returned no rows. Check that it is still Published to the web (File → Share → Publish to web) and that the sheet name / range hasn\'t changed.');
+      }
+      if(isInitial) setSyncProgress(65,'Normalizing '+res.data.length+' rows…');
+      ingestRawMatrix(res.data, 'Google Sheet');
+      lastSyncOk = new Date();
+      const pill=document.getElementById('syncNowBtn'); if(pill) pill.textContent='⟳ Sync Now';
+      if(isInitial){
+        setSyncProgress(100,'Building dashboard…');
+        setTimeout(()=>launchDashboard('Live Google Sheet'), 200);
+      } else {
+        // background refresh: keep the tab & filters the user is already on
+        saveSnapshot();
+        document.getElementById('fileInfoPill').textContent = 'Live Google Sheet · '+RAW.length+' leads · synced '+lastSyncOk.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        applyFilters();
+      }
+    },
+    error:(err)=>{
+      syncInFlight=false;
+      handleSyncFailure(isInitial, 'Network or permissions error reaching the sheet: '+(err&&err.message?err.message:err));
+    }
+  });
+}
+function handleSyncFailure(isInitial, msg){
+  if(isInitial){
+    showSyncError(msg);
+  } else {
+    const pill=document.getElementById('syncNowBtn'); if(pill) pill.textContent='⟳ Sync Now';
+    console.warn('Background sync failed:', msg);
+    // dashboard already has data on screen — fail silently, try again next interval
+  }
+}
+function startAutoSync(){
+  if(syncTimer) clearInterval(syncTimer);
+  syncTimer=setInterval(()=>syncFromSheet(false), SYNC_INTERVAL_MS);
+}
+document.getElementById('retrySyncBtn').addEventListener('click',()=>syncFromSheet(true));
+document.getElementById('syncNowBtn').addEventListener('click',()=>syncFromSheet(false));
+document.getElementById('dataCheckBtn').addEventListener('click',openDiagModal);
+document.getElementById('diagModalClose').addEventListener('click',()=>document.getElementById('diagModalOverlay').classList.remove('show'));
+document.getElementById('diagModalOverlay').addEventListener('click',(e)=>{ if(e.target.id==='diagModalOverlay') e.currentTarget.classList.remove('show'); });
+
+// kick off the live sync as soon as the page loads
+syncFromSheet(true);
+
+// ── Manual CSV upload (fallback, kept for when the sheet is unreachable) ──
+const dropZone=document.getElementById('dropZone'), fileInput=document.getElementById('fileInput');
+const fileNameDisplay=document.getElementById('fileNameDisplay'), loadBtn=document.getElementById('loadBtn');
+let pendingFile=null;
+['dragover','dragleave','drop'].forEach(evt=>{
+  dropZone.addEventListener(evt,e=>{ e.preventDefault(); if(evt==='dragover') dropZone.classList.add('drag-over'); else dropZone.classList.remove('drag-over'); });
+});
+dropZone.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+fileInput.addEventListener('change',e=>{ const f=e.target.files[0]; if(f) handleFile(f); });
+function handleFile(f){
+  pendingFile=f; fileNameDisplay.style.display='block'; fileNameDisplay.textContent='✓ '+f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB)';
+  loadBtn.classList.add('ready');
+}
+loadBtn.addEventListener('click',()=>{ if(!pendingFile){ fileInput.click(); return;} parseFile(pendingFile); });
+
+function parseFile(file){
+  if(syncTimer) clearInterval(syncTimer); // manual file takes over; stop live polling
+  document.getElementById('progressWrap').style.display='block';
+  document.getElementById('progressFill').style.width='15%';
+  document.getElementById('progressText').textContent='Reading CSV…';
+  Papa.parse(file,{
+    header:false, skipEmptyLines:true, dynamicTyping:false,
+    complete:(res)=>{
+      document.getElementById('progressFill').style.width='65%';
+      document.getElementById('progressText').textContent='Normalizing '+res.data.length+' rows…';
+      setTimeout(()=>{
+        ingestRawMatrix(res.data, file.name);
+        document.getElementById('progressFill').style.width='100%';
+        document.getElementById('progressText').textContent='Building dashboard…';
+        setTimeout(()=>launchDashboard(file.name), 200);
+      }, 30);
+    },
+    error:(err)=>{ alert('CSV parse error: '+err); }
+  });
+}
+function launchDashboard(fname){
+  document.getElementById('uploadScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('fileInfoPill').textContent = fname+' · '+RAW.length+' leads · as of '+fmtDateTime(ASOF);
+  saveSnapshot();
+  buildGlobalDateBar();
+  buildFilterBar();
+  applyFilters();
+  buildNav();
+  updateDataWarningBanner();
+  if(fname==='Live Google Sheet') startAutoSync();
+}
+document.getElementById('darkToggle').addEventListener('click',(e)=>{
+  document.body.classList.toggle('dark');
+  e.target.textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+  Object.values(charts).forEach(c=>{ try{c.destroy();}catch(e){} });
+  renderActiveTab();
+});
+
+// ══════════════════════════════════════════════════════
+// PART 5 — FILTER BAR (expanded per spec)
+// ══════════════════════════════════════════════════════
+let FILTERS = {owner:'',firstOwner:'',prevOwner:'',stage:'',subStage:'',channel:'',campaign:'',publisher:'',origin:'',reassigned:'',reassignedBy:'',regFrom:'',regTo:'',q:''};
+function uniqVals(field){ return [...new Set(RAW.map(l=>l[field]).filter(Boolean))].sort(); }
+function buildFilterBar(){
+  const owners=uniqVals('owner'), firstOwners=uniqVals('firstOwner'), prevOwners=uniqVals('prevOwner');
+  const stages=uniqVals('stage'), subStages=uniqVals('subStage'), channels=uniqVals('trafficChannel');
+  const campaigns=uniqVals('campaign'), publishers=uniqVals('publisher'), origins=uniqVals('leadOrigin');
+  const reassignedBys=uniqVals('reassignedBy');
+  document.getElementById('filterBar').innerHTML = `
+    <div class="filter-bar-row">
+    <label>Owner</label><select id="fOwner"><option value="">All (${owners.length})</option>${owners.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>First Owner</label><select id="fFirstOwner"><option value="">All</option>${firstOwners.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Prev Owner</label><select id="fPrevOwner"><option value="">All</option>${prevOwners.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Stage</label><select id="fStage"><option value="">All</option>${stages.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Sub Stage</label><select id="fSubStage"><option value="">All</option>${subStages.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <button class="filter-toggle" id="fMoreToggle">+ More filters</button>
+    <button class="filter-clear" id="fClear">✕ Clear</button>
+    <span class="filter-count" id="fCount"></span>
+    </div>
+    <div class="filter-bar-row" id="fMoreRow" style="display:none;margin-top:6px;">
+    <label>Channel</label><select id="fChannel"><option value="">All</option>${channels.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Campaign</label><select id="fCampaign"><option value="">All</option>${campaigns.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Publisher</label><select id="fPublisher"><option value="">All</option>${publishers.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Origin</label><select id="fOrigin"><option value="">All</option>${origins.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Reassigned</label><select id="fReassigned"><option value="">All</option><option value="Yes">Yes</option><option value="No">No</option></select>
+    <label>Reassigned By</label><select id="fReassignedBy"><option value="">All</option>${reassignedBys.map(o=>`<option>${esc(o)}</option>`).join('')}</select>
+    <label>Registered From</label><input type="date" id="fRegFrom">
+    <label>To</label><input type="date" id="fRegTo">
+    <input type="text" id="fSearch" placeholder="Search name / mobile…">
+    </div>
+  `;
+  const bind=(id,key)=>document.getElementById(id).addEventListener('change',e=>{ FILTERS[key]=e.target.value; applyFilters(); });
+  bind('fOwner','owner'); bind('fFirstOwner','firstOwner'); bind('fPrevOwner','prevOwner');
+  bind('fStage','stage'); bind('fSubStage','subStage'); bind('fChannel','channel'); bind('fCampaign','campaign');
+  bind('fPublisher','publisher'); bind('fOrigin','origin'); bind('fReassigned','reassigned'); bind('fReassignedBy','reassignedBy');
+  bind('fRegFrom','regFrom'); bind('fRegTo','regTo');
+  document.getElementById('fSearch').addEventListener('input',e=>{ FILTERS.q=e.target.value.toLowerCase(); applyFilters(); });
+  document.getElementById('fMoreToggle').addEventListener('click',()=>{
+    const row=document.getElementById('fMoreRow'); row.style.display = row.style.display==='none' ? 'flex' : 'none';
+  });
+  document.getElementById('fClear').addEventListener('click',()=>{
+    FILTERS = {owner:'',firstOwner:'',prevOwner:'',stage:'',subStage:'',channel:'',campaign:'',publisher:'',origin:'',reassigned:'',reassignedBy:'',regFrom:'',regTo:'',q:''};
+    document.querySelectorAll('#filterBar select').forEach(s=>s.value='');
+    document.querySelectorAll('#filterBar input').forEach(s=>s.value='');
+    resetGlobalDateFilter();
+  });
+}
+function dateFieldValue(l,field){
+  switch(field){
+    case 'regDate': return l.regDate;
+    case 'lastActivity': return lastActivityDate(l);
+    case 'firstActivity': return l.firstUserAct;
+    case 'firstOwnerAssigned': return l.firstOwnerAssignDate;
+    case 'regAttempt': return l.regAttemptDate;
+    case 'reassignedOn': return l.reassigned? l.reassignedOn : null;
+    case 'followup': return null; // handled specially (multi-date) below
+    default: return l.regDate;
+  }
+}
+function leadMatchesGlobalDate(l){
+  if(!GLOBAL_RANGE) return true;
+  const {from,to}=GLOBAL_RANGE;
+  if(GLOBAL_DATE_FIELD==='followup'){
+    return l.followups.some(f=>f.date>=from && f.date<=to);
+  }
+  const d=dateFieldValue(l,GLOBAL_DATE_FIELD);
+  if(!d) return false;
+  return d>=from && d<=to;
+}
+function applyFilters(){
+  const from=FILTERS.regFrom? new Date(FILTERS.regFrom) : null;
+  const to=FILTERS.regTo? new Date(FILTERS.regTo+'T23:59:59') : null;
+  LEADS = RAW.filter(l=>{
+    if(FILTERS.owner && l.owner!==FILTERS.owner) return false;
+    if(FILTERS.firstOwner && l.firstOwner!==FILTERS.firstOwner) return false;
+    if(FILTERS.prevOwner && l.prevOwner!==FILTERS.prevOwner) return false;
+    if(FILTERS.stage && l.stage!==FILTERS.stage) return false;
+    if(FILTERS.subStage && l.subStage!==FILTERS.subStage) return false;
+    if(FILTERS.channel && l.trafficChannel!==FILTERS.channel) return false;
+    if(FILTERS.campaign && l.campaign!==FILTERS.campaign) return false;
+    if(FILTERS.publisher && l.publisher!==FILTERS.publisher) return false;
+    if(FILTERS.origin && l.leadOrigin!==FILTERS.origin) return false;
+    if(FILTERS.reassigned && (l.reassigned?'Yes':'No')!==FILTERS.reassigned) return false;
+    if(FILTERS.reassignedBy && l.reassignedBy!==FILTERS.reassignedBy) return false;
+    if(from && (!l.regDate || l.regDate<from)) return false;
+    if(to && (!l.regDate || l.regDate>to)) return false;
+    if(FILTERS.q && !(l.name.toLowerCase().includes(FILTERS.q)||l.mobile.toLowerCase().includes(FILTERS.q))) return false;
+    if(!leadMatchesGlobalDate(l)) return false;
+    return true;
+  });
+  const cEl=document.getElementById('fCount'); if(cEl) cEl.textContent=LEADS.length+' / '+RAW.length+' leads shown';
+  renderActiveTab();
+}
+
+// ══════════════════════════════════════════════════════
+// PART 6 — NAV
+// ══════════════════════════════════════════════════════
+const TABS=[
+  {id:'warroom',label:'🎯 War Room'},
+  {id:'funnel',label:'🔀 Funnel Movement'},
+  {id:'followup',label:'📞 Follow-up Center'},
+  {id:'agents',label:'👥 Agent Performance'},
+  {id:'ageing',label:'⏳ Lead Ageing'},
+  {id:'hot',label:'🔥 Hot Monitor'},
+  {id:'pipeline',label:'🟦 Prospect & Warm'},
+  {id:'nr',label:'🟪 NR Recovery'},
+  {id:'sla',label:'⏱️ Freshness & SLA'},
+  {id:'geo',label:'🌍 Geography'},
+  {id:'source',label:'📣 Source & Campaign'},
+  {id:'planner',label:'📋 Action Planner'},
+  {id:'daily',label:'📆 Daily Tracker'},
+  {id:'booking',label:'🎓 Booking Intelligence'},
+];
+let ACTIVE_TAB='warroom';
+function buildNav(){
+  document.getElementById('navTabs').innerHTML = TABS.map(t=>`<button class="nav-tab ${t.id===ACTIVE_TAB?'active':''}" data-tab="${t.id}">${t.label}</button>`).join('');
+  document.querySelectorAll('.nav-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      ACTIVE_TAB=btn.dataset.tab;
+      document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+      document.getElementById('tab-'+ACTIVE_TAB).classList.add('active');
+      renderActiveTab();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+}
+function renderActiveTab(){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+ACTIVE_TAB).classList.add('active');
+  const M = computeMetrics(LEADS);
+  renderVerdict(M);
+  const fn = {
+    warroom:renderWarRoom, funnel:renderFunnel, followup:renderFollowupCenter, agents:renderAgents,
+    ageing:renderAgeing, hot:renderHotMonitor, pipeline:renderPipeline, nr:renderNR, sla:renderSLA,
+    geo:renderGeo, source:renderSource, planner:renderPlanner, daily:renderDailyTracker, booking:renderBookingIntel
+  }[ACTIVE_TAB];
+  if(fn) fn(M);
+}
+
+// ══════════════════════════════════════════════════════
+// PART 7 — CORE METRICS
+// ══════════════════════════════════════════════════════
+function computeMetrics(leads){
+  const m={};
+  m.total=leads.length;
+  m.active=leads.filter(isActive);
+  m.assigned=leads.filter(l=>l.owner && l.owner!=='Unassigned');
+  m.unassigned=leads.filter(l=>!l.owner || l.owner==='Unassigned');
+  m.today=leads.filter(l=>l.regDate && daysBetween(l.regDate,ASOF)===0);
+  m.yesterday=leads.filter(l=>l.regDate && daysBetween(l.regDate,ASOF)===1);
+  m.hot=leads.filter(l=>l.stage==='Hot Lead');
+  m.warm=leads.filter(l=>l.stage==='Warm Lead - Decision Pending');
+  m.cold=leads.filter(l=>l.stage==='Cold Lead');
+  m.prospect=leads.filter(l=>l.stage==='Prospect');
+  m.nr=leads.filter(l=>l.stage==='Not Responding');
+  m.untouched=leads.filter(l=>l.stage==='Untouched');
+  m.lost=leads.filter(l=>l.stage==='Lost');
+  m.paid=leads.filter(isPaid);
+  m.pendingFollowupToday=leads.filter(l=>isActive(l) && l.hasUpcoming && l.nextFollowup && daysBetween(ASOF,l.nextFollowup)<=0);
+  m.overdue=leads.filter(l=>isActive(l) && l.hasOverdue);
+  const ages=m.active.map(leadAgeDays).filter(a=>a!==null);
+  m.avgAge = ages.length? round1(avg(ages)) : 0;
+  const sortedAges=[...ages].sort((a,b)=>a-b);
+  m.medianAge = sortedAges.length? sortedAges[Math.floor(sortedAges.length/2)] : 0;
+  m.oldestOpen = m.active.reduce((mx,l)=>{const a=leadAgeDays(l); return (a!==null && a>(mx?mx.age:-1))?{lead:l,age:a}:mx;}, null);
+  const respTimes = leads.map(responseTimeHours).filter(v=>v!==null);
+  m.avgResponseHrs = respTimes.length? round1(avg(respTimes)) : 0;
+  m.avgFollowupCount = leads.length? round1(avg(leads.map(l=>l.followupCount||l.completedCount))) : 0;
+  m.avgStageChanges = leads.length? round1(avg(leads.map(l=>l.stageChangeCount))) : 0;
+  m.totalReassignments = leads.filter(l=>l.reassigned).length;
+
+  m.ageBuckets={'Today':0,'1 Day':0,'2-3 Days':0,'4-7 Days':0,'8-15 Days':0,'16-30 Days':0,'30+ Days':0};
+  m.active.forEach(l=>{ const a=leadAgeDays(l); if(a===null) return;
+    if(a===0) m.ageBuckets['Today']++; else if(a===1) m.ageBuckets['1 Day']++; else if(a<=3) m.ageBuckets['2-3 Days']++;
+    else if(a<=7) m.ageBuckets['4-7 Days']++; else if(a<=15) m.ageBuckets['8-15 Days']++;
+    else if(a<=30) m.ageBuckets['16-30 Days']++; else m.ageBuckets['30+ Days']++;
+  });
+
+  m.contactedWithin24h = leads.filter(l=>l.regDate && contactedWithin24h(l));
+  m.notContactedWithin24h = leads.filter(l=>l.regDate && !contactedWithin24h(l));
+  m.inactive48h = leads.filter(l=>isActive(l) && inactive48h(l));
+  const rtToActivity=leads.map(l=>{ const ref=firstActivityRef(l); return (l.regDate&&ref)? daysBetween(l.regDate,ref) : null; }).filter(v=>v!==null);
+  const rtToFollowup=leads.map(l=>(l.regDate&&l.firstFollowupDate)? daysBetween(l.regDate,l.firstFollowupDate) : null).filter(v=>v!==null);
+  const rtToAdmission=leads.filter(isPaid).map(l=>(l.regDate&&l.paymentDate)? daysBetween(l.regDate,l.paymentDate) : null).filter(v=>v!==null);
+  m.avgRegToActivity = rtToActivity.length? round1(avg(rtToActivity)) : null;
+  m.avgRegToFollowup = rtToFollowup.length? round1(avg(rtToFollowup)) : null;
+  m.avgRegToAdmission = rtToAdmission.length? round1(avg(rtToAdmission)) : null;
+
+  m.noRemark = leads.filter(l=>isActive(l) && !l.remark);
+  m.noNextFollowup = leads.filter(l=>isActive(l) && !l.hasUpcoming);
+  m.noActivity = leads.filter(l=>isActive(l) && l.notesCount===0 && l.followupCount===0 && l.totalOutbound===0 && l.totalInbound===0);
+  m.hotNoFollowup = m.hot.filter(l=>!l.hasUpcoming);
+  m.prospectNoActivity = m.prospect.filter(l=>{ const la=lastActivityDate(l); return !la || hoursBetween(la,ASOF)>72; });
+  m.warmAwaitingCall = m.warm.filter(l=>!l.hasUpcoming || l.hasOverdue);
+  m.nrPendingRetry = m.nr.filter(l=>{ const la=lastActivityDate(l); return !la || hoursBetween(la,ASOF)>=24; });
+  m.hotStale = m.hot.filter(l=>{ const la=lastActivityDate(l); return !la || hoursBetween(la,ASOF)>24; });
+
+  // agents
+  const agentMap={};
+  leads.forEach(l=>{ const a=l.owner||'Unassigned'; if(!agentMap[a]) agentMap[a]={name:a,leads:[]}; agentMap[a].leads.push(l); });
+  m.agents = Object.values(agentMap).filter(a=>a.name!=='Unassigned').map(a=>computeAgentStats(a));
+  m.agents.sort((x,y)=>x.score-y.score);
+
+  m.health = computeHealthScore(leads,m);
+
+  m.bySource={}; leads.forEach(l=>{ const s=l.trafficChannel||'Unknown'; if(!m.bySource[s]) m.bySource[s]={count:0,hot:0,paid:0,ageSum:0,rtSum:0,rtN:0}; const b=m.bySource[s]; b.count++; if(l.stage==='Hot Lead') b.hot++; if(isPaid(l)) b.paid++; const a=leadAgeDays(l); if(a!==null) b.ageSum+=a; const rt=responseTimeHours(l); if(rt!==null){b.rtSum+=rt;b.rtN++;} });
+  m.byOrigin={}; leads.forEach(l=>{ const s=l.leadOrigin||'Unknown'; if(!m.byOrigin[s]) m.byOrigin[s]={count:0,hot:0,paid:0}; m.byOrigin[s].count++; if(l.stage==='Hot Lead') m.byOrigin[s].hot++; if(isPaid(l)) m.byOrigin[s].paid++; });
+  m.byCampaign={}; leads.forEach(l=>{ const s=l.campaign||'Unknown'; if(!m.byCampaign[s]) m.byCampaign[s]={count:0,paid:0}; m.byCampaign[s].count++; if(isPaid(l)) m.byCampaign[s].paid++; });
+  m.byPublisher={}; leads.forEach(l=>{ const s=l.publisher||'Unknown'; if(!m.byPublisher[s]) m.byPublisher[s]={count:0,paid:0}; m.byPublisher[s].count++; if(isPaid(l)) m.byPublisher[s].paid++; });
+
+  m.byGeo={}; leads.forEach(l=>{ const g=geoClass(l); if(!m.byGeo[g]) m.byGeo[g]={count:0,paid:0}; m.byGeo[g].count++; if(isPaid(l)) m.byGeo[g].paid++; });
+  m.byState={}; leads.forEach(l=>{ if(l.state==='Not Available') return; m.byState[l.state]=(m.byState[l.state]||0)+1; });
+  m.byCity={}; leads.forEach(l=>{ if(l.city==='Not Available') return; m.byCity[l.city]=(m.byCity[l.city]||0)+1; });
+
+  m.reassignedLeads = leads.filter(l=>l.reassigned);
+  return m;
+}
+
+function computeAgentStats(a){
+  const leads=a.leads, n=leads.length||1;
+  const hot=leads.filter(l=>l.stage==='Hot Lead'), warm=leads.filter(l=>l.stage==='Warm Lead - Decision Pending');
+  const cold=leads.filter(l=>l.stage==='Cold Lead'), prospect=leads.filter(l=>l.stage==='Prospect'), nr=leads.filter(l=>l.stage==='Not Responding');
+  const admissions=leads.filter(isPaid);
+  const overdue=leads.filter(l=>isActive(l) && l.hasOverdue), pending=leads.filter(l=>isActive(l) && l.hasUpcoming);
+  const ages=leads.map(leadAgeDays).filter(v=>v!==null);
+  const avgAge = avg(ages);
+  const respTimes=leads.map(responseTimeHours).filter(v=>v!==null);
+  const avgResponse = respTimes.length? avg(respTimes) : 0;
+  const followupDelays = overdue.map(l=>daysBetween(l.overdueSince,ASOF)).filter(v=>v!==null);
+  const avgFollowupDelay = followupDelays.length? avg(followupDelays) : 0;
+  const followupsCompleted = leads.reduce((s,l)=>s+l.completedCount,0);
+  const stageChanges = leads.reduce((s,l)=>s+l.stageChangeCount,0);
+  const notesCoverage = pct(leads.filter(l=>l.notesCount>0).length, n);
+  const conv = pct(admissions.length, n);
+  const reassignedOut = leads.filter(l=>l.reassigned).length;
+  const slaOk = pct(leads.filter(l=>l.regDate && contactedWithin24h(l)).length, leads.filter(l=>l.regDate).length||1);
+  const lastAct = leads.reduce((mx,l)=>{const d=lastActivityDate(l); return (d && (!mx||d>mx))?d:mx;},null);
+
+  const followupCompletion = pct(leads.filter(l=>l.completedCount>0).length, n);
+  const freshness = Math.max(0,100-avgAge*2);
+  const hotConv = hot.length? pct(hot.filter(isPaid).length, hot.length) : 50;
+  const responseSpeed = slaOk;
+  const stageMovement = pct(leads.filter(l=>l.stageChangeCount>0).length, n);
+  const overduePenalty = pct(overdue.length, n);
+  const reassignPenalty = Math.min(30, reassignedOut*4);
+  let score = 0.20*followupCompletion + 0.15*freshness + 0.15*hotConv + 0.15*responseSpeed + 0.10*stageMovement + 0.10*notesCoverage + 0.15*Math.min(100,conv*3);
+  score = score - overduePenalty*0.15 - reassignPenalty;
+  score = Math.max(0,Math.min(100,Math.round(score)));
+
+  return {
+    name:a.name, leads, count:n, hot:hot.length, warm:warm.length, cold:cold.length, prospect:prospect.length, nr:nr.length,
+    admissions:admissions.length, avgAge:round1(avgAge), avgResponse:round1(avgResponse), avgFollowupDelay:round1(avgFollowupDelay),
+    pending:pending.length, overdue:overdue.length, followupsCompleted, avgCalls:round1(avg(leads.map(l=>l.totalOutbound+l.totalInbound))),
+    stageChanges, conv, score, reassignedOut, lastAct, slaOk, notesCoverage
+  };
+}
+function computeHealthScore(leads,m){
+  const n=leads.length||1;
+  const followupCompletionRate = pct(leads.filter(l=>l.completedCount>0).length,n);
+  const overdueRate = pct(m.overdue.length,n);
+  const hotWithin24 = m.hot.length? pct(m.hot.length-m.hotStale.length,m.hot.length) : 100;
+  const ageScore = Math.max(0,100-m.avgAge*2);
+  const stageMoveRate = pct(leads.filter(l=>l.stageChangeCount>0).length,n);
+  const notesRate = pct(leads.filter(l=>l.notesCount>0).length,n);
+  const score = Math.round(0.25*followupCompletionRate + 0.20*(100-overdueRate) + 0.15*hotWithin24 + 0.15*ageScore + 0.10*stageMoveRate + 0.15*notesRate);
+  let label='Critical',color='red';
+  if(score>=85){label='Excellent';color='green';} else if(score>=70){label='Good';color='green';}
+  else if(score>=55){label='Average';color='amber';} else if(score>=40){label='Poor';color='amber';} else {label='Critical';color='red';}
+  return {score,label,color,followupCompletionRate,overdueRate,hotWithin24,ageScore,stageMoveRate,notesRate};
+}
+
+// ══════════════════════════════════════════════════════
+// PART 8 — VERDICT STRIP + ALERTS + INSIGHTS (shared)
+// ══════════════════════════════════════════════════════
+function renderVerdict(m){
+  const daysLeft = Math.max(0,Math.ceil((COLLEGE_OPEN-new Date())/86400000));
+  const el=document.getElementById('verdictStrip');
+  const cls = m.health.color==='green'?'green':(m.health.color==='amber'?'amber':'red');
+  el.className='verdict-strip '+cls;
+  el.innerHTML = `<span>⏰ ${daysLeft} DAYS TO COLLEGE OPEN (3 Aug)</span><span>·</span><span>HEALTH: ${m.health.label} (${m.health.score}/100)</span>
+    <span>·</span><span>${m.overdue.length} OVERDUE</span><span>·</span><span>${m.hotStale.length} HOT COLD 24H+</span><span>·</span><span>${m.paid.length} ADMISSIONS</span>`;
+}
+function buildAlerts(m){
+  const alerts=[];
+  if(m.hotStale.length) alerts.push({lvl:'crit',icn:'🔴',txt:`<b>${m.hotStale.length} Hot leads</b> not contacted within 24 hours.`});
+  const prospect3=m.prospect.filter(l=>(leadAgeDays(l)||0)>=3 && (!lastActivityDate(l) || hoursBetween(lastActivityDate(l),ASOF)>=72));
+  if(prospect3.length) alerts.push({lvl:'crit',icn:'🔴',txt:`<b>${prospect3.length} Prospect leads</b> without follow-up for 3+ days.`});
+  const warm5=m.warm.filter(l=>{ const la=lastActivityDate(l); return !la || hoursBetween(la,ASOF)>=120; });
+  if(warm5.length) alerts.push({lvl:'crit',icn:'🔴',txt:`<b>${warm5.length} Warm leads</b> without activity for 5+ days.`});
+  if(m.nrPendingRetry.length) alerts.push({lvl:'warn',icn:'🟠',txt:`<b>${m.nrPendingRetry.length} NR leads</b> pending retry.`});
+  if(m.noRemark.length) alerts.push({lvl:'warn',icn:'🟠',txt:`<b>${m.noRemark.length} open leads</b> have no remark recorded.`});
+  if(m.noNextFollowup.length) alerts.push({lvl:'warn',icn:'🟠',txt:`<b>${m.noNextFollowup.length} open leads</b> have no next follow-up date scheduled.`});
+  m.agents.forEach(a=>{ if(a.overdue>75) alerts.push({lvl:'crit',icn:'🔴',txt:`<b>${esc(a.name.split(' (')[0])}</b> has ${a.overdue} overdue follow-ups — immediate intervention needed.`}); });
+  m.agents.forEach(a=>{ const openCt=a.leads.filter(isActive).length; if(openCt>100) alerts.push({lvl:'warn',icn:'🟠',txt:`<b>${esc(a.name.split(' (')[0])}</b> has ${openCt} open leads — exceeds the 100 threshold.`}); });
+  const stuck7=m.active.filter(l=>l.stageChangeCount===0 && (leadAgeDays(l)||0)>=7);
+  if(stuck7.length) alerts.push({lvl:'warn',icn:'🟠',txt:`<b>${stuck7.length} leads</b> stuck in the same stage for 7+ days.`});
+  if(!alerts.length) alerts.push({lvl:'info',icn:'✅',txt:'No critical alerts right now. Keep the pace.'});
+  return alerts;
+}
+function buildInsights(m){
+  const insights=[];
+  if(m.hotStale.length) insights.push(`<b>${m.hotStale.length} Hot leads</b> have not been contacted in the last 24 hours.`);
+  const byCompletion=[...m.agents].sort((a,b)=>b.followupsCompleted-a.followupsCompleted)[0];
+  const byConv=[...m.agents].sort((a,b)=>b.conv-a.conv)[0];
+  if(byCompletion && byConv && byCompletion.name!==byConv.name) insights.push(`<b>${esc(byCompletion.name.split(' (')[0])}</b> has the highest follow-up completion count (${byCompletion.followupsCompleted}) but converts at ${byCompletion.conv}% vs the team's best of ${byConv.conv}%.`);
+  const worstOverdue=[...m.agents].sort((a,b)=>b.overdue-a.overdue)[0];
+  if(worstOverdue && worstOverdue.overdue>0) insights.push(`<b>${esc(worstOverdue.name.split(' (')[0])}</b> has ${worstOverdue.overdue} overdue follow-ups requiring immediate intervention.`);
+  const prospectOld=m.prospect.filter(l=>(leadAgeDays(l)||0)>7), prospectOldPaid=0;
+  if(prospectOld.length>5) insights.push(`Prospect leads aged over 7 days (${prospectOld.length} currently) tend to convert far less often — push these into Warm/Hot decisions faster.`);
+  const outConv=pct(m.byGeo['Outside Maharashtra']?.paid||0, m.byGeo['Outside Maharashtra']?.count||1);
+  const puneConv=pct(m.byGeo['Pune City']?.paid||0, m.byGeo['Pune City']?.count||1);
+  if((m.byGeo['Outside Maharashtra']?.count||0)>20) insights.push(`Outside-Maharashtra enquiries convert at ${outConv}% vs ${puneConv}% for Pune City — this segment continues to show the highest hostel conversion potential.`);
+  const prospectCt=m.prospect.length, warmCt=m.warm.length;
+  if(prospectCt>0 && warmCt>0 && prospectCt>warmCt*1.5) insights.push(`The biggest bottleneck right now is <b>Prospect → Warm</b>: ${prospectCt} Prospect leads against only ${warmCt} Warm, suggesting leads are stalling before a real decision conversation happens.`);
+  if(!insights.length) insights.push('No standout patterns detected in the current filtered view.');
+  return insights;
+}
+function renderAlertsInsights(containerAlerts,containerInsights,m){
+  document.getElementById(containerAlerts).innerHTML = buildAlerts(m).map(a=>`<div class="alert-item ${a.lvl}"><span class="alert-icn">${a.icn}</span><div>${a.txt}</div></div>`).join('');
+  document.getElementById(containerInsights).innerHTML = buildInsights(m).map(t=>`<div class="insight-item">${t}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// PART 8B — GLOBAL DATE FILTER (universal, drives every tab)
+// ══════════════════════════════════════════════════════
+function setGlobalRange(from,to,label){ GLOBAL_RANGE = from&&to? {from:startOfDay(from), to:endOfDay(to)} : null; GLOBAL_RANGE_LABEL = label; applyFilters(); buildGlobalDateBar(); }
+function resetGlobalDateFilter(){ GLOBAL_DATE_FIELD='regDate'; setGlobalRange(null,null,'All Dates'); }
+function quickRange(kind){
+  const today = startOfDay(ASOF);
+  let from=null,to=null,label=kind;
+  switch(kind){
+    case 'today': from=today; to=today; label='Today'; break;
+    case 'yesterday': from=addDays(today,-1); to=addDays(today,-1); label='Yesterday'; break;
+    case 'last3': from=addDays(today,-2); to=today; label='Last 3 Days'; break;
+    case 'last7': from=addDays(today,-6); to=today; label='Last 7 Days'; break;
+    case 'last15': from=addDays(today,-14); to=today; label='Last 15 Days'; break;
+    case 'last30': from=addDays(today,-29); to=today; label='Last 30 Days'; break;
+    case 'thisweek': from=startOfWeek(today); to=today; label='This Week'; break;
+    case 'lastweek': { const sow=startOfWeek(today); from=addDays(sow,-7); to=addDays(sow,-1); label='Last Week'; break; }
+    case 'thismonth': from=startOfMonth(today); to=today; label='This Month'; break;
+    case 'lastmonth': { const som=startOfMonth(today); const lastMonthEnd=addDays(som,-1); from=startOfMonth(lastMonthEnd); to=lastMonthEnd; label='Last Month'; break; }
+    case 'all': setGlobalRange(null,null,'All Dates'); return;
+  }
+  setGlobalRange(from,to,label);
+}
+function buildGlobalDateBar(){
+  const quicks=[['today','Today'],['yesterday','Yesterday'],['last3','Last 3 Days'],['last7','Last 7 Days'],['last15','Last 15 Days'],['last30','Last 30 Days'],['thisweek','This Week'],['lastweek','Last Week'],['thismonth','This Month'],['lastmonth','Last Month'],['all','All']];
+  document.getElementById('globalDateBar').innerHTML = `
+    <span class="gdb-label">Filter by</span>
+    <select class="gdb-select" id="gdbField">${Object.entries(DATE_FIELD_LABELS).map(([k,v])=>`<option value="${k}" ${k===GLOBAL_DATE_FIELD?'selected':''}>${v}${k==='regDate'?' (Default)':''}</option>`).join('')}</select>
+    ${quicks.map(([k,l])=>`<button class="gdb-btn ${GLOBAL_RANGE_LABEL===l?'active':''}" data-q="${k}">${l}</button>`).join('')}
+    <div class="gdb-custom">
+      <input type="date" id="gdbFrom"><span style="font-size:10px;color:rgba(255,255,255,.4);">to</span><input type="date" id="gdbTo">
+      <button class="gdb-btn" id="gdbCustomApply">Apply</button>
+    </div>
+    <span class="gdb-active-pill">Viewing: ${GLOBAL_RANGE_LABEL} · Based on: ${DATE_FIELD_LABELS[GLOBAL_DATE_FIELD]}</span>
+  `;
+  document.getElementById('gdbField').addEventListener('change',e=>{ GLOBAL_DATE_FIELD=e.target.value; applyFilters(); buildGlobalDateBar(); });
+  document.querySelectorAll('.gdb-btn[data-q]').forEach(b=>b.addEventListener('click',()=>quickRange(b.dataset.q)));
+  document.getElementById('gdbCustomApply').addEventListener('click',()=>{
+    const f=document.getElementById('gdbFrom').value, t=document.getElementById('gdbTo').value;
+    if(f&&t) setGlobalRange(new Date(f),new Date(t),'Custom ('+f+' → '+t+')');
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// PART 8C — DAILY SNAPSHOT HISTORY (localStorage, keyed by calendar day)
+// this dashboard file is used locally/offline by the counsellor team, so
+// browser localStorage is the persistence layer that lets today's upload be
+// compared against yesterday's / last week's, without any backend.
+// ══════════════════════════════════════════════════════
+function loadSnapshots(){
+  try{ const raw=localStorage.getItem(SNAPSHOT_KEY); return raw? JSON.parse(raw) : {}; }catch(e){ return {}; }
+}
+function saveSnapshot(){
+  let store;
+  try{ store=loadSnapshots(); }catch(e){ store={}; }
+  const key=dayKey(ASOF);
+  const M=computeMetrics(RAW); // snapshot always reflects the FULL unfiltered upload
+  const agents=M.agents.map(a=>({name:a.name,count:a.count,hot:a.hot,warm:a.warm,prospect:a.prospect,cold:a.cold,nr:a.nr,admissions:a.admissions,overdue:a.overdue,pending:a.pending,score:a.score}));
+  store[key] = {
+    date:key, asOf:ASOF.toISOString(), total:M.total, active:M.active.length,
+    untouched:M.untouched.length, hot:M.hot.length, warm:M.warm.length, prospect:M.prospect.length,
+    cold:M.cold.length, nr:M.nr.length, paid:M.paid.length, overdue:M.overdue.length,
+    pendingFollowupToday:M.pendingFollowupToday.length, avgAge:M.avgAge, health:M.health.score,
+    assigned:M.assigned.length, unassigned:M.unassigned.length, agents, byGeo:M.byGeo
+  };
+  // prune to last 90 days
+  const keys=Object.keys(store).sort();
+  while(keys.length>90){ delete store[keys.shift()]; }
+  try{ localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(store)); }catch(e){ /* storage full or unavailable — snapshot history degrades gracefully */ }
+}
+function getSnapshot(key){ const s=loadSnapshots(); return s[key]||null; }
+function snapshotDayCount(){ return Object.keys(loadSnapshots()).length; }
+
+// ══════════════════════════════════════════════════════
+// PART 8D — TRUE PER-DAY SERIES FROM EMBEDDED DATE FIELDS
+// (works immediately from a single upload — no snapshots needed — because
+// registration/follow-up/payment/reassignment dates are stamped per event)
+// ══════════════════════════════════════════════════════
+function computeDailySeries(leads){
+  const days={}; // key -> aggregate
+  const ensure=(k)=>{ if(!days[k]) days[k]={date:k,newLeads:0,fuScheduled:0,fuCompleted:0,fuMissed:0,fuRescheduled:0,admissions:0,payments:0,reassigned:0,respSum:0,respN:0}; return days[k]; };
+  leads.forEach(l=>{
+    if(l.regDate){ const d=ensure(dayKey(l.regDate)); d.newLeads++; const rt=responseTimeHours(l); if(rt!==null){ d.respSum+=rt; d.respN++; } }
+    if(l.paymentDate){ const d=ensure(dayKey(l.paymentDate)); d.payments++; if(isPaid(l)) d.admissions++; }
+    if(l.reassigned && l.reassignedOn){ ensure(dayKey(l.reassignedOn)).reassigned++; }
+    l.followups.forEach(f=>{
+      const d=ensure(dayKey(f.date));
+      if(f.status==='completed') d.fuCompleted++;
+      else if(f.status==='overdue') d.fuMissed++;
+      else if(f.status==='upcoming') d.fuScheduled++;
+    });
+  });
+  return days;
+}
+function sortedDayKeys(days,n){ return Object.keys(days).sort().slice(n? -n : 0); }
+
+// ══════════════════════════════════════════════════════
+// PART 9 — MODAL + TABLE HELPERS
+// ══════════════════════════════════════════════════════
+function openModal(title,rows,cols){
+  document.getElementById('modalTitle').textContent=title+' ('+rows.length+')';
+  document.getElementById('modalBody').innerHTML = `<div class="tbl-wrap">${renderTable(rows,cols,500)}</div>`;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+document.getElementById('modalClose').addEventListener('click',()=>document.getElementById('modalOverlay').classList.remove('show'));
+document.getElementById('modalOverlay').addEventListener('click',e=>{ if(e.target.id==='modalOverlay') e.currentTarget.classList.remove('show'); });
+function renderTable(rows,cols,maxRows){
+  maxRows=maxRows||300;
+  const head='<tr>'+cols.map(c=>`<th>${c.label}</th>`).join('')+'</tr>';
+  const body=rows.slice(0,maxRows).map(r=>'<tr>'+cols.map(c=>`<td>${c.render? c.render(r) : esc(r[c.key]??'')}</td>`).join('')+'</tr>').join('');
+  return `<table class="dt"><thead>${head}</thead><tbody>${body||'<tr><td colspan="'+cols.length+'" style="text-align:center;color:var(--dim);padding:24px;">No matching leads</td></tr>'}</tbody></table>`;
+}
+function ageDot(days){ if(days===null) return '<span class="age-dot d-grey"></span>'; if(days<=1) return '<span class="dot d-green"></span>'; if(days<=7) return '<span class="dot d-amber"></span>'; if(days<=15) return '<span class="dot" style="background:var(--orange)"></span>'; return '<span class="dot d-red"></span>'; }
+const LEAD_COLS=[
+  {label:'Student',key:'name'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},{label:'Stage',key:'stage'},{label:'Sub Stage',key:'subStage'},
+  {label:'Age',render:r=>ageDot(leadAgeDays(r))+(leadAgeDays(r)??'—')+'d'},
+  {label:'Follow-up',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):(r.overdueSince?'<span class="badge b-red">OVERDUE '+fmtDate(r.overdueSince)+'</span>':'—')},
+  {label:'Last Activity',render:r=>fmtDate(lastActivityDate(r))},{label:'Remark',key:'remark'},{label:'State',key:'state'},{label:'City',key:'city'}
+];
+function kpiCard(tag,value,sub,color,onclick){
+  return `<div class="kpi-card ${color}" ${onclick?`data-k="${onclick}"`:''}><div class="kpi-tag">${tag}</div><div class="kpi-number">${value}</div><div class="kpi-sub">${sub||''}</div></div>`;
+}
+function healthFactor(label,val){
+  val=Math.max(0,Math.min(100,Math.round(val)));
+  const color = val>=75?'green':val>=50?'amber':'red';
+  return `<div class="hf-row" style="flex-direction:column;align-items:stretch;gap:2px;"><div style="display:flex;justify-content:space-between;"><span>${label}</span><b style="color:var(--${color})">${val}</b></div><div class="hf-bar-bg"><div class="hf-bar-fill" style="width:${val}%;background:var(--${color});"></div></div></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 1 — WAR ROOM
+// ══════════════════════════════════════════════════════
+function renderWarRoom(m){
+  const daysLeft=Math.max(0,Math.ceil((COLLEGE_OPEN-new Date())/86400000));
+  const html=`
+  <div class="tab-desc">The 10-minute morning read: total funnel size, today vs yesterday intake, follow-up backlog, and overall execution health — everything management needs before assigning today's actions.</div>
+  <div class="kpi-grid">
+    ${kpiCard('Total Leads',m.total,'in current filter','blue','all')}
+    ${kpiCard('Active Leads',m.active.length,'open pipeline','blue','activeleads')}
+    ${kpiCard('New Today',m.today.length,'registered today','green','today')}
+    ${kpiCard('Registered Yesterday',m.yesterday.length,'prior day intake','grey','yesterday')}
+    ${kpiCard('Untouched',m.untouched.length,'zero contact yet','red','untouched')}
+    ${kpiCard('Hot',m.hot.length,'must call in 24h','red','hot')}
+    ${kpiCard('Warm',m.warm.length,'decision pending','amber','warm')}
+    ${kpiCard('Prospect',m.prospect.length,'early stage','blue','prospect')}
+    ${kpiCard('Cold',m.cold.length,'low priority','grey','cold')}
+    ${kpiCard('NR',m.nr.length,'not responding','purple','nr')}
+    ${kpiCard('Admissions',m.paid.length,'confirmed / paid','green','paid')}
+    ${kpiCard('Pending Follow-ups',m.pendingFollowupToday.length,'due today','amber','pendingfu')}
+    ${kpiCard('Overdue Follow-ups',m.overdue.length,'action required','red','overduefu')}
+    ${kpiCard('Avg Lead Age',m.avgAge+'d','active leads','blue')}
+    ${kpiCard('Avg Response Time',m.avgResponseHrs+'h','reg → first contact','blue')}
+    ${kpiCard('Avg Follow-ups',m.avgFollowupCount,'per lead','grey')}
+    ${kpiCard('Sales Health',m.health.score+'/100',m.health.label,m.health.color)}
+    ${kpiCard('Days to College Open',daysLeft,'3 Aug 2026','red')}
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Follow-up Health Score</div></div>
+      <div class="panel-body"><div class="health-wrap">
+        <div class="health-ring" style="background:conic-gradient(var(--${m.health.color}) ${m.health.score*3.6}deg, var(--surface2) 0deg);">
+          <div style="background:var(--surface);width:106px;height:106px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+            <div class="health-ring-num" style="color:var(--${m.health.color})">${m.health.score}</div>
+            <div class="health-ring-lbl" style="color:var(--${m.health.color})">${m.health.label}</div>
+          </div>
+        </div>
+        <div class="health-factors">
+          ${healthFactor('Follow-up Completion',m.health.followupCompletionRate)}
+          ${healthFactor('Not Overdue',100-m.health.overdueRate)}
+          ${healthFactor('Hot <24h Contact',m.health.hotWithin24)}
+          ${healthFactor('Lead Freshness',m.health.ageScore)}
+          ${healthFactor('Stage Movement',m.health.stageMoveRate)}
+          ${healthFactor('Notes Coverage',m.health.notesRate)}
+        </div>
+      </div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Stage Mix</div></div><div class="panel-body"><div class="chart-box"><canvas id="warroomStageChart"></canvas></div></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">🔴 Smart Alert Engine</div></div><div class="panel-body" id="wrAlerts"></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">💡 Management Insights</div></div><div class="panel-body" id="wrInsights"></div></div>
+  </div>
+  `;
+  document.getElementById('tab-warroom').innerHTML=html;
+  renderAlertsInsights('wrAlerts','wrInsights',m);
+  const order=['Untouched','Prospect','Warm Lead - Decision Pending','Hot Lead','Not Responding','Cold Lead','Payment','Lost'];
+  charts.warroomStageChart && charts.warroomStageChart.destroy && charts.warroomStageChart.destroy();
+  charts.warroomStageChart = new Chart(document.getElementById('warroomStageChart'),{
+    type:'doughnut', data:{labels:order,datasets:[{data:order.map(s=>LEADS.filter(l=>l.stage===s).length),backgroundColor:order.map(stageColor),borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{color:'#6b6860',font:{size:10},padding:8}}}}
+  });
+  const map={all:['All Leads',LEADS],activeleads:['Active Leads',m.active],today:["Today's New Leads",m.today],yesterday:['Registered Yesterday',m.yesterday],
+    untouched:['Untouched',m.untouched],hot:['Hot Leads',m.hot],warm:['Warm Leads',m.warm],prospect:['Prospect Leads',m.prospect],cold:['Cold Leads',m.cold],
+    nr:['NR Leads',m.nr],paid:['Admissions',m.paid],pendingfu:['Pending Follow-ups Today',m.pendingFollowupToday],overduefu:['Overdue Follow-ups',m.overdue]};
+  document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('click',()=>{ const [t,rows]=map[el.dataset.k]||['Leads',[]]; openModal(t,rows,LEAD_COLS); }));
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 2 — FUNNEL MOVEMENT
+// ══════════════════════════════════════════════════════
+function renderFunnel(m){
+  const stages=[
+    {label:'Untouched',n:m.untouched.length,list:m.untouched},{label:'Prospect',n:m.prospect.length,list:m.prospect},
+    {label:'Warm',n:m.warm.length,list:m.warm},{label:'Hot',n:m.hot.length,list:m.hot},
+    {label:'NR',n:m.nr.length,list:m.nr},{label:'Cold',n:m.cold.length,list:m.cold},
+    {label:'Admission',n:m.paid.length,list:m.paid}
+  ];
+  const max=Math.max(...stages.map(s=>s.n),1);
+  const total=m.total||1;
+  const rows=stages.map((s,i)=>{
+    const ages=s.list.map(leadAgeDays).filter(v=>v!==null);
+    const avgDays=ages.length?round1(avg(ages)):0;
+    const entry=s.n; // approximation: current population as proxy for entries seen (no historical snapshot available)
+    const exit=stages[i+1]? Math.max(0,s.n-stages[i+1].n) : 0;
+    const dropoff = i>0 ? pct(Math.max(0,stages[i-1].n-s.n), stages[i-1].n||1) : 0;
+    const conv = pct(m.paid.length, total);
+    return {...s, avgDays, entry, exit, dropoff, conv};
+  });
+  const bottleneck = [...rows].sort((a,b)=>b.avgDays-a.avgDays)[0];
+  const html=`
+  <div class="tab-desc">No historical snapshots are stored between uploads, so Entry/Exit counts are approximated from current stage populations rather than true period-over-period movement. Avg Days in Stage uses current lead age as a proxy for dwell time.</div>
+  <div class="alert-item warn"><span class="alert-icn">🟠</span><div><b>Bottleneck:</b> leads sit longest in <b>${esc(bottleneck.label)}</b> — average ${bottleneck.avgDays} days before moving on.</div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Funnel</div></div><div class="panel-body"><div class="funnel" id="funnelBox"></div></div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Stage Detail</div></div><div class="panel-body tight"><div class="tbl-wrap" id="funnelTable"></div></div></div>
+  `;
+  document.getElementById('tab-funnel').innerHTML=html;
+  document.getElementById('funnelBox').innerHTML = rows.map(s=>{
+    const width=Math.max(4,pct(s.n,max));
+    const color=stageColor(s.label==='Hot'?'Hot Lead':s.label==='Warm'?'Warm Lead - Decision Pending':s.label==='Admission'?'Payment':s.label==='NR'?'Not Responding':s.label==='Cold'?'Cold Lead':s.label);
+    return `<div class="funnel-row"><div class="funnel-lbl">${s.label}</div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${width}%;background:${color};">${s.n}</div></div><div class="funnel-meta">${pct(s.n,total)}% of total · avg ${s.avgDays}d in stage</div></div>`;
+  }).join('');
+  document.getElementById('funnelTable').innerHTML = renderTable(rows,[
+    {label:'Stage',key:'label'},{label:'Lead Count',key:'n'},{label:'% of Total',render:r=>pct(r.n,total)+'%'},
+    {label:'Avg Days in Stage',key:'avgDays'},{label:'Entry (approx)',key:'entry'},{label:'Exit (approx)',key:'exit'},
+    {label:'Drop-off %',render:r=>r.dropoff+'%'},{label:'Overall Conv %',render:r=>r.conv+'%'}
+  ],20);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 3 — FOLLOW-UP COMMAND CENTER
+// ══════════════════════════════════════════════════════
+let FU_SORT='priority';
+function renderFollowupCenter(m){
+  const html=`
+  <div class="tab-desc">The primary working screen. Everything here needs a phone call or a scheduled next action today.</div>
+  <div class="kpi-grid">
+    ${kpiCard('Due Today',m.pendingFollowupToday.length,'','amber','duetoday')}
+    ${kpiCard('Overdue',m.overdue.length,'','red','overdue')}
+    ${kpiCard('Hot w/o Follow-up',m.hotNoFollowup.length,'','red','hotnofu')}
+    ${kpiCard('Prospect No Activity',m.prospectNoActivity.length,'72h+','amber','prospectnoact')}
+    ${kpiCard('Warm Awaiting Call',m.warmAwaitingCall.length,'','amber','warmawait')}
+    ${kpiCard('NR Pending Retry',m.nrPendingRetry.length,'','purple','nrretry')}
+    ${kpiCard('No Next Follow-up',m.noNextFollowup.length,'','red','nonextfu')}
+    ${kpiCard('No Remarks',m.noRemark.length,'','amber','noremark')}
+    ${kpiCard('No Activity At All',m.noActivity.length,'','red','noactivity')}
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Working Queue <span class="cnt" id="fuQueueCnt"></span></div>
+      <div class="sort-controls">
+        <label style="font-size:9px;font-family:var(--mono);color:var(--dim);">SORT BY</label>
+        <select id="fuSort">
+          <option value="priority">Highest Priority</option>
+          <option value="oldest">Oldest Lead</option>
+          <option value="overdue">Most Overdue</option>
+          <option value="hot">Hot First</option>
+          <option value="agent">Agent</option>
+        </select>
+        
+      </div>
+    </div>
+    <div class="panel-body tight"><div class="tbl-wrap" id="fuQueueTable"></div></div>
+  </div>
+  `;
+  document.getElementById('tab-followup').innerHTML=html;
+  const map={duetoday:['Due Today',m.pendingFollowupToday],overdue:['Overdue',m.overdue],hotnofu:['Hot without Follow-up',m.hotNoFollowup],
+    prospectnoact:['Prospect No Activity 72h+',m.prospectNoActivity],warmawait:['Warm Awaiting Call',m.warmAwaitingCall],nrretry:['NR Pending Retry',m.nrPendingRetry],
+    nonextfu:['No Next Follow-up Date',m.noNextFollowup],noremark:['No Remarks',m.noRemark],noactivity:['No Activity At All',m.noActivity]};
+  document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('click',()=>{ const [t,rows]=map[el.dataset.k]||['Leads',[]]; openModal(t,rows,LEAD_COLS); }));
+
+  document.getElementById('fuSort').value=FU_SORT;
+  document.getElementById('fuSort').addEventListener('change',e=>{ FU_SORT=e.target.value; renderFuQueue(m); });
+  renderFuQueue(m);
+}
+function fuQueueCols(){
+  return [
+    {label:'Priority Score',render:r=>priorityScore(r)},{label:'Student',key:'name'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},
+    {label:'Stage',key:'stage'},{label:'Age',render:r=>ageDot(leadAgeDays(r))+leadAgeDays(r)+'d'},
+    {label:'Follow-up',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):(r.overdueSince?'<span class="badge b-red">OVERDUE '+fmtDate(r.overdueSince)+'</span>':'<span class="badge b-amber">NONE</span>')},
+    {label:'Last Activity',render:r=>fmtDate(lastActivityDate(r))},{label:'Remark',render:r=>r.remark||'<span class="badge b-red">missing</span>'}
+  ];
+}
+function fuQueueRows(m){
+  let rows = m.active.filter(l=>l.hasOverdue || !l.hasUpcoming || l.stage==='Hot Lead' || l.stage==='Not Responding');
+  if(FU_SORT==='priority') rows.sort((a,b)=>priorityScore(b)-priorityScore(a));
+  else if(FU_SORT==='oldest') rows.sort((a,b)=>(leadAgeDays(b)||0)-(leadAgeDays(a)||0));
+  else if(FU_SORT==='overdue') rows.sort((a,b)=>(daysBetween(b.overdueSince,ASOF)||-999)-(daysBetween(a.overdueSince,ASOF)||-999));
+  else if(FU_SORT==='hot') rows.sort((a,b)=>(b.stage==='Hot Lead'?1:0)-(a.stage==='Hot Lead'?1:0));
+  else if(FU_SORT==='agent') rows.sort((a,b)=>a.owner.localeCompare(b.owner));
+  return rows;
+}
+function renderFuQueue(m){
+  const rows=fuQueueRows(m);
+  document.getElementById('fuQueueCnt').textContent=rows.length;
+  document.getElementById('fuQueueTable').innerHTML = renderTable(rows,fuQueueCols(),400);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 4 — AGENT PERFORMANCE
+// ══════════════════════════════════════════════════════
+function renderAgents(m){
+  const html=`
+  <div class="tab-desc">Sorted worst-first — these counsellors need intervention today.</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="agentTable"></div></div></div>
+  <div class="section-label">Scorecards</div>
+  <div class="scorecard-grid" id="scorecardGrid"></div>
+  `;
+  document.getElementById('tab-agents').innerHTML=html;
+  const cols=[
+    {label:'Agent',render:r=>esc(r.name.split(' (')[0])},{label:'Assigned',key:'count'},
+    {label:'Hot',key:'hot'},{label:'Warm',key:'warm'},{label:'Prospect',key:'prospect'},{label:'Cold',key:'cold'},{label:'NR',key:'nr'},
+    {label:'Admissions',key:'admissions'},{label:'Conv %',render:r=>r.conv+'%'},
+    {label:'Pending FU',key:'pending'},{label:'Overdue FU',render:r=>`<span class="badge ${r.overdue>5?'b-red':r.overdue>0?'b-amber':'b-green'}">${r.overdue}</span>`},
+    {label:'Avg Age',render:r=>r.avgAge+'d'},{label:'Avg Response',render:r=>r.avgResponse+'h'},{label:'Avg FU Delay',render:r=>r.avgFollowupDelay+'d'},
+    {label:'FU Completed',key:'followupsCompleted'},{label:'Stage Moves',key:'stageChanges'},{label:'Reassignments',key:'reassignedOut'},
+    {label:'Last Activity',render:r=>fmtDate(r.lastAct)},
+    {label:'Productivity',render:r=>`<span class="badge ${r.score>=75?'b-green':r.score>=50?'b-amber':r.score>=30?'b-amber':'b-red'}">${r.score}/100</span>`}
+  ];
+  const head='<tr>'+cols.map(c=>`<th>${c.label}</th>`).join('')+'</tr>';
+  const body=m.agents.map(a=>`<tr class="${a.score<30?'row-red':''}" data-agent="${esc(a.name)}" style="cursor:pointer;">`+cols.map(c=>`<td>${c.render? c.render(a): esc(a[c.key]??'')}</td>`).join('')+'</tr>').join('');
+  document.getElementById('agentTable').innerHTML = `<table class="dt"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  document.querySelectorAll('[data-agent]').forEach(tr=>tr.addEventListener('click',()=>{ const a=m.agents.find(x=>x.name===tr.dataset.agent); openModal('Leads for '+a.name.split(' (')[0],a.leads,LEAD_COLS); }));
+  document.getElementById('scorecardGrid').innerHTML=[...m.agents].sort((a,b)=>a.score-b.score).map(a=>{
+    const color=a.score>=75?'green':a.score>=50?'amber':a.score>=30?'amber':'red';
+    return `<div class="sc-card" style="border-left-color:var(--${color});"><div class="sc-name">${esc(a.name.split(' (')[0])}</div><div class="sc-score" style="color:var(--${color});">${a.score}<span style="font-size:11px;color:var(--muted);">/100</span></div><div class="sc-sub">${a.count} leads · ${a.hot} hot · ${a.overdue} overdue · ${a.conv}% conv · ${a.reassignedOut} reassigned</div></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 5 — LEAD AGEING
+// ══════════════════════════════════════════════════════
+function renderAgeing(m){
+  const html=`
+  <div class="tab-desc">All open leads bucketed by age since Lead Registration Date.</div>
+  <div class="kpi-grid">
+    ${Object.entries(m.ageBuckets).map(([k,v])=>kpiCard(k,v,pct(v,m.active.length)+'% of active','blue')).join('')}
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Ageing Chart</div></div><div class="panel-body"><div class="chart-box"><canvas id="ageChart"></canvas></div></div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Open Leads by Age <span class="cnt">${m.active.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="ageingTable"></div></div></div>
+  `;
+  document.getElementById('tab-ageing').innerHTML=html;
+  charts.ageChart && charts.ageChart.destroy && charts.ageChart.destroy();
+  charts.ageChart = new Chart(document.getElementById('ageChart'),{
+    type:'bar', data:{labels:Object.keys(m.ageBuckets),datasets:[{data:Object.values(m.ageBuckets),backgroundColor:['#1a6b3a','#2f9e5a','#6b9e2f','#b85c00','#d2691e','#c8352a','#7c1d16'],borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+  const rows=[...m.active].sort((a,b)=>(leadAgeDays(b)||0)-(leadAgeDays(a)||0));
+  const cols=[
+    {label:'Student',key:'name'},{label:'Age',render:r=>ageDot(leadAgeDays(r))+leadAgeDays(r)+'d'},{label:'Agent',render:r=>esc(r.owner.split(' (')[0])},
+    {label:'Current Stage',key:'stage'},{label:'Admission Potential',render:r=>{ const p=r.stage==='Hot Lead'?'High':r.stage==='Warm Lead - Decision Pending'?'Medium':r.stage==='Prospect'?'Medium-Low':'Low'; const c=p==='High'?'b-green':p==='Medium'?'b-amber':p==='Medium-Low'?'b-amber':'b-grey'; return `<span class="badge ${c}">${p}</span>`; }}
+  ];
+  document.getElementById('ageingTable').innerHTML = renderTable(rows,cols,400);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 6 — HOT LEAD MONITORING
+// ══════════════════════════════════════════════════════
+function renderHotMonitor(m){
+  const html=`
+  <div class="tab-desc">Only Hot Leads. Any red flag below means this lead is actively going cold — call first.</div>
+  <div class="kpi-grid">
+    ${kpiCard('Total Hot',m.hot.length,'','red')}
+    ${kpiCard('No Activity 24h',m.hotStale.length,'','red')}
+    ${kpiCard('No Follow-up Scheduled',m.hotNoFollowup.length,'','red')}
+    ${kpiCard('Overdue',m.hot.filter(l=>l.hasOverdue).length,'','red')}
+    ${kpiCard('Age >7 Days',m.hot.filter(l=>(leadAgeDays(l)||0)>7).length,'','amber')}
+    ${kpiCard('Missing Remarks',m.hot.filter(l=>!l.remark).length,'','amber')}
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Hot Leads <span class="cnt">${m.hot.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="hotTable"></div></div></div>
+  `;
+  document.getElementById('tab-hot').innerHTML=html;
+  const cols=[
+    {label:'Student',key:'name'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},{label:'Age',render:r=>leadAgeDays(r)+'d'},
+    {label:'Last Activity',render:r=>{ const la=lastActivityDate(r); const stale=!la||hoursBetween(la,ASOF)>24; return (stale?'<span class="badge b-red">':'')+fmtDate(la)+(stale?' STALE</span>':''); }},
+    {label:'Follow-up',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):(r.overdueSince?'<span class="badge b-red">OVERDUE '+fmtDate(r.overdueSince)+'</span>':'<span class="badge b-red">NOT SCHEDULED</span>')},
+    {label:'Remark',render:r=>r.remark || '<span class="badge b-red">missing</span>'},
+    {label:'Next Action',render:r=>r.subStage || '<span class="badge b-amber">missing</span>'},
+    {label:'State',key:'state'}
+  ];
+  const rows=[...m.hot].sort((a,b)=>{const la=lastActivityDate(a),lb=lastActivityDate(b); return (la?la.getTime():0)-(lb?lb.getTime():0);});
+  const head='<tr>'+cols.map(c=>`<th>${c.label}</th>`).join('')+'</tr>';
+  const body=rows.slice(0,400).map(r=>{ const la=lastActivityDate(r); const flagged = !la||hoursBetween(la,ASOF)>24||!r.hasUpcoming||r.hasOverdue||!r.remark||(leadAgeDays(r)||0)>7;
+    return `<tr class="${flagged?'row-red':''}">`+cols.map(c=>`<td>${c.render? c.render(r) : esc(r[c.key]??'')}</td>`).join('')+'</tr>'; }).join('');
+  document.getElementById('hotTable').innerHTML=`<table class="dt"><thead>${head}</thead><tbody>${body||'<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--dim);">No hot leads</td></tr>'}</tbody></table>`;
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 7 — PROSPECT & WARM PIPELINE
+// ══════════════════════════════════════════════════════
+function renderPipeline(m){
+  const rows=[...m.prospect,...m.warm].sort((a,b)=>priorityScore(b)-priorityScore(a));
+  const html=`
+  <div class="tab-desc">Prospect and Warm leads combined, sorted by urgency (age + days since last call + overdue/missing next action).</div>
+  <div class="kpi-grid">
+    ${kpiCard('Prospect',m.prospect.length,'','blue')}${kpiCard('Warm',m.warm.length,'','amber')}
+    ${kpiCard('Combined',rows.length,'','grey')}
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Pipeline <span class="cnt">${rows.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="pipelineTable"></div></div></div>
+  `;
+  document.getElementById('tab-pipeline').innerHTML=html;
+  const cols=[
+    {label:'Student',key:'name'},{label:'Stage',key:'stage'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},
+    {label:'Lead Age',render:r=>leadAgeDays(r)+'d'},{label:'Last Activity',render:r=>fmtDate(lastActivityDate(r))},
+    {label:'Last Remark',render:r=>r.remark||'<span class="badge b-amber">none</span>'},
+    {label:'Follow-up Date',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):(r.overdueSince?'OVERDUE '+fmtDate(r.overdueSince):'—')},
+    {label:'Days Since Last Call',render:r=>{ const la=lastActivityDate(r); return la? daysBetween(la,ASOF): '—'; }},
+    {label:'Priority Score',render:r=>`<span class="badge ${priorityScore(r)>=60?'b-red':priorityScore(r)>=35?'b-amber':'b-green'}">${priorityScore(r)}</span>`}
+  ];
+  document.getElementById('pipelineTable').innerHTML = renderTable(rows,cols,400);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 8 — NR RECOVERY
+// ══════════════════════════════════════════════════════
+function renderNR(m){
+  const rows=[...m.nr].sort((a,b)=>(leadAgeDays(b)||0)-(leadAgeDays(a)||0));
+  const html=`
+  <div class="tab-desc">NR leads should never die. Recommendation engine: 3 unsuccessful calls → retry tomorrow · 7d silent → WhatsApp · 10d → Parent Call · 15d → Senior Counsellor · 20d → Final Attempt · 30d → Archive.</div>
+  <div class="kpi-grid">${kpiCard('Total NR',m.nr.length,'','purple')}${kpiCard('Pending Retry',m.nrPendingRetry.length,'24h+ silent','amber')}</div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">NR Leads <span class="cnt">${rows.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="nrTable"></div></div></div>
+  `;
+  document.getElementById('tab-nr').innerHTML=html;
+  const cols=[
+    {label:'Student',key:'name'},{label:'Call Attempts',key:'totalOutbound'},
+    {label:'Days Since Activity',render:r=>{ const la=lastActivityDate(r); return la? daysBetween(la,ASOF): (leadAgeDays(r)??'—'); }},
+    {label:'Lead Age',render:r=>leadAgeDays(r)+'d'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},
+    {label:'Next Follow-up',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):'—'},
+    {label:'Suggested Action',render:r=>{ const rec=recommendNR(r); return `<span class="reco-tag ${rec.tag}">${rec.action}</span>`; }}
+  ];
+  document.getElementById('nrTable').innerHTML = renderTable(rows,cols,400);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 9 — LEAD FRESHNESS & SLA
+// ══════════════════════════════════════════════════════
+function renderSLA(m){
+  const html=`
+  <div class="tab-desc">Execution-quality metrics, all anchored to Lead Registration Date (when the enquiry entered Meritto) — not Assignment Date.</div>
+  <div class="kpi-grid">
+    ${kpiCard('Contacted within 24h',m.contactedWithin24h.length,pct(m.contactedWithin24h.length,m.contactedWithin24h.length+m.notContactedWithin24h.length)+'% of leads with data','green','c24')}
+    ${kpiCard('NOT Contacted within 24h',m.notContactedWithin24h.length,'SLA breach','red','nc24')}
+    ${kpiCard('Inactive 48h',m.inactive48h.length,'no activity recently','amber','inact48')}
+    ${kpiCard('Avg Reg → First Activity',m.avgRegToActivity!==null?m.avgRegToActivity+'d':'—','','blue')}
+    ${kpiCard('Avg Reg → First Follow-up',m.avgRegToFollowup!==null?m.avgRegToFollowup+'d':'—','','blue')}
+    ${kpiCard('Avg Reg → Admission',m.avgRegToAdmission!==null?m.avgRegToAdmission+'d':'—','for converted leads','green')}
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">SLA Compliance by Agent</div></div><div class="panel-body tight"><div class="tbl-wrap" id="slaAgentTable"></div></div></div>
+  `;
+  document.getElementById('tab-sla').innerHTML=html;
+  const map={c24:['Contacted within 24h',m.contactedWithin24h],nc24:['Not Contacted within 24h',m.notContactedWithin24h],inact48:['Inactive 48h',m.inactive48h]};
+  document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('click',()=>{ const [t,rows]=map[el.dataset.k]||['Leads',[]]; openModal(t,rows,LEAD_COLS); }));
+  const cols=[
+    {label:'Agent',render:r=>esc(r.name.split(' (')[0])},{label:'Assigned',key:'count'},
+    {label:'SLA Compliance (24h)',render:r=>`<div>${r.slaOk}%</div><div class="progress-mini"><div class="progress-mini-fill" style="width:${r.slaOk}%;background:${r.slaOk>=80?'var(--green)':r.slaOk>=50?'var(--amber)':'var(--red)'};"></div></div>`},
+    {label:'Avg Response Time',render:r=>r.avgResponse+'h'},{label:'Avg Follow-up Delay',render:r=>r.avgFollowupDelay+'d'}
+  ];
+  document.getElementById('slaAgentTable').innerHTML = renderTable(m.agents.slice().sort((a,b)=>a.slaOk-b.slaOk),cols,30);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 10 — GEOGRAPHIC OPPORTUNITY
+// ══════════════════════════════════════════════════════
+function renderGeo(m){
+  const geoOrder=['Outside Maharashtra','Rest of Maharashtra','Rest of Pune District','Pune City','Unknown'];
+  const html=`
+  <div class="tab-desc">Hostel demand is highest from Outside Maharashtra / Outside Pune — these segments are highlighted as top priority.</div>
+  <div class="grid-3">
+    ${geoOrder.map(g=>{ const d=m.byGeo[g]||{count:0,paid:0}; const priority=(g==='Outside Maharashtra'||g==='Rest of Maharashtra'||g==='Rest of Pune District');
+      return `<div class="kpi-card ${priority?'red':'blue'}"><div class="kpi-tag">${g}${priority?' ⭐ priority':''}</div><div class="kpi-number">${d.count}</div><div class="kpi-sub">${d.paid} admissions · ${pct(d.paid,d.count)}% conv</div></div>`; }).join('')}
+  </div>
+  <div class="section-hint">${m.byGeo['Unknown']?.count||0} leads have "State Not Available" — mostly fresh API/NPF leads. This CSV export only contains city-level granularity, so "Rest of Pune District" will show 0 unless taluka-level city names (Hinjewadi, Pimpri-Chinchwad, etc.) are present in future exports.</div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Top States</div></div><div class="panel-body"><div class="chart-box"><canvas id="stateChart"></canvas></div></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Top Cities</div></div><div class="panel-body"><div class="chart-box"><canvas id="cityChart"></canvas></div></div></div>
+  </div>
+  `;
+  document.getElementById('tab-geo').innerHTML=html;
+  const stateSorted=Object.entries(m.byState).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  charts.stateChart && charts.stateChart.destroy && charts.stateChart.destroy();
+  charts.stateChart = new Chart(document.getElementById('stateChart'),{ type:'bar', data:{labels:stateSorted.map(s=>s[0]),datasets:[{data:stateSorted.map(s=>s[1]),backgroundColor:'rgba(26,75,140,.75)',borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}},y:{ticks:{color:'#6b6860',font:{size:10}},grid:{display:false}}}} });
+  const citySorted=Object.entries(m.byCity).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  charts.cityChart && charts.cityChart.destroy && charts.cityChart.destroy();
+  charts.cityChart = new Chart(document.getElementById('cityChart'),{ type:'bar', data:{labels:citySorted.map(s=>s[0]),datasets:[{data:citySorted.map(s=>s[1]),backgroundColor:citySorted.map(s=>s[0].toLowerCase().startsWith('pune')?'rgba(200,53,42,.7)':'rgba(26,107,58,.7)'),borderRadius:4,borderSkipped:false}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}},y:{ticks:{color:'#6b6860',font:{size:10}},grid:{display:false}}}} });
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 11 — SOURCE & CAMPAIGN PERFORMANCE
+// ══════════════════════════════════════════════════════
+function renderSource(m){
+  const html=`
+  <div class="tab-desc">Lead Origin, Traffic Channel, Campaign and Publisher compared on volume, hot-lead yield, conversion and speed.</div>
+  <div class="section-label">Traffic Channel</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="channelTable"></div></div></div>
+  <div class="section-label">Lead Origin</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="originTable"></div></div></div>
+  <div class="section-label">Campaign</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="campaignTable"></div></div></div>
+  <div class="section-label">Publisher</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="publisherTable"></div></div></div>
+  `;
+  document.getElementById('tab-source').innerHTML=html;
+  const chRows=Object.entries(m.bySource).sort((a,b)=>b[1].count-a[1].count).map(([k,v])=>({name:k,count:v.count,hot:v.hot,paid:v.paid,conv:pct(v.paid,v.count),avgAge:v.count?round1(v.ageSum/v.count):0,rt:v.rtN?round1(v.rtSum/v.rtN):0}));
+  document.getElementById('channelTable').innerHTML = renderTable(chRows,[
+    {label:'Traffic Channel',key:'name'},{label:'Leads',key:'count'},{label:'Hot',key:'hot'},{label:'Admissions',key:'paid'},{label:'Conv %',render:r=>r.conv+'%'},{label:'Avg Age',render:r=>r.avgAge+'d'},{label:'Avg Response',render:r=>r.rt+'h'}
+  ],30);
+  const orRows=Object.entries(m.byOrigin).sort((a,b)=>b[1].count-a[1].count).map(([k,v])=>({name:k,count:v.count,hot:v.hot,paid:v.paid,conv:pct(v.paid,v.count)}));
+  document.getElementById('originTable').innerHTML = renderTable(orRows,[{label:'Lead Origin',key:'name'},{label:'Leads',key:'count'},{label:'Hot',key:'hot'},{label:'Admissions',key:'paid'},{label:'Conv %',render:r=>r.conv+'%'}],30);
+  const caRows=Object.entries(m.byCampaign).sort((a,b)=>b[1].count-a[1].count).map(([k,v])=>({name:k,count:v.count,paid:v.paid,conv:pct(v.paid,v.count)}));
+  document.getElementById('campaignTable').innerHTML = renderTable(caRows,[{label:'Campaign',key:'name'},{label:'Leads',key:'count'},{label:'Admissions',key:'paid'},{label:'Conv %',render:r=>r.conv+'%'}],30);
+  const puRows=Object.entries(m.byPublisher).sort((a,b)=>b[1].count-a[1].count).map(([k,v])=>({name:k,count:v.count,paid:v.paid,conv:pct(v.paid,v.count)}));
+  document.getElementById('publisherTable').innerHTML = renderTable(puRows,[{label:'Publisher',key:'name'},{label:'Leads',key:'count'},{label:'Admissions',key:'paid'},{label:'Conv %',render:r=>r.conv+'%'}],30);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 12 — DAILY ACTION PLANNER
+// ══════════════════════════════════════════════════════
+function renderPlanner(m){
+  const p1=m.hot.filter(l=>l.hasOverdue);
+  const p2=m.prospect.filter(l=>!l.hasUpcoming);
+  const p3=m.warm;
+  const p4=m.nr;
+  const p5=m.cold;
+  const worklist=[
+    ...p1.map(l=>({...l,_priority:1,_reason:'Hot + Overdue'})),
+    ...p2.map(l=>({...l,_priority:2,_reason:'Prospect, no follow-up scheduled'})),
+    ...p3.map(l=>({...l,_priority:3,_reason:'Warm — decision pending'})),
+    ...p4.map(l=>({...l,_priority:4,_reason:'NR — needs re-attempt'})),
+    ...p5.map(l=>({...l,_priority:5,_reason:'Cold — low priority sweep'})),
+  ];
+  const html=`
+  <div class="tab-desc">Today's calling sheet. Counsellors should work this list top to bottom instead of hunting for leads manually. Fresh leads should not be assigned until Priority 1–2 here are cleared.</div>
+  <div class="kpi-grid">
+    ${kpiCard('P1 · Hot Overdue',p1.length,'call first','red')}
+    ${kpiCard('P2 · Prospect No-FU',p2.length,'schedule now','amber')}
+    ${kpiCard('P3 · Warm',p3.length,'push decision','blue')}
+    ${kpiCard('P4 · NR',p4.length,'re-attempt','purple')}
+    ${kpiCard('P5 · Cold',p5.length,'sweep','grey')}
+    ${kpiCard('Total on Sheet',worklist.length,'today','green')}
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Worklist <span class="cnt">${worklist.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="worklistTable"></div></div></div>
+  `;
+  document.getElementById('tab-planner').innerHTML=html;
+  const cols=[
+    {label:'Priority',render:r=>`<span class="badge ${r._priority<=1?'b-red':r._priority===2?'b-amber':r._priority===3?'b-blue':r._priority===4?'b-purple':'b-grey'}">P${r._priority}</span>`},
+    {label:'Reason',key:'_reason'},{label:'Student',key:'name'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},
+    {label:'Stage',key:'stage'},{label:'Age',render:r=>leadAgeDays(r)+'d'},
+    {label:'Follow-up',render:r=>r.nextFollowup?fmtDate(r.nextFollowup):(r.overdueSince?'OVERDUE '+fmtDate(r.overdueSince):'—')},{label:'Remark',key:'remark'}
+  ];
+  document.getElementById('worklistTable').innerHTML = renderTable(worklist,cols,500);
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 13 — DAILY FUNNEL MOVEMENT & EXECUTION TRACKER
+// ══════════════════════════════════════════════════════
+function dailyBaseLeads(){
+  return RAW.filter(l=>{
+    if(FILTERS.owner && l.owner!==FILTERS.owner) return false;
+    if(FILTERS.firstOwner && l.firstOwner!==FILTERS.firstOwner) return false;
+    if(FILTERS.prevOwner && l.prevOwner!==FILTERS.prevOwner) return false;
+    if(FILTERS.stage && l.stage!==FILTERS.stage) return false;
+    if(FILTERS.subStage && l.subStage!==FILTERS.subStage) return false;
+    if(FILTERS.channel && l.trafficChannel!==FILTERS.channel) return false;
+    if(FILTERS.campaign && l.campaign!==FILTERS.campaign) return false;
+    if(FILTERS.publisher && l.publisher!==FILTERS.publisher) return false;
+    if(FILTERS.origin && l.leadOrigin!==FILTERS.origin) return false;
+    if(FILTERS.reassigned && (l.reassigned?'Yes':'No')!==FILTERS.reassigned) return false;
+    if(FILTERS.reassignedBy && l.reassignedBy!==FILTERS.reassignedBy) return false;
+    if(FILTERS.q && !(l.name.toLowerCase().includes(FILTERS.q)||l.mobile.toLowerCase().includes(FILTERS.q))) return false;
+    return true;
+  });
+}
+function pctChange(today,yest){ if(yest===null||yest===undefined) return null; if(yest===0) return today>0? 100 : 0; return round1(((today-yest)/yest)*100); }
+function changeArrow(today,yest){
+  if(yest===null||yest===undefined) return `<span class="cmp-flat">n/a</span>`;
+  const diff=today-yest; const pc=pctChange(today,yest);
+  if(diff>0) return `<span class="cmp-up">▲ +${diff} (${pc}%)</span>`;
+  if(diff<0) return `<span class="cmp-down">▼ ${diff} (${pc}%)</span>`;
+  return `<span class="cmp-flat">— 0%</span>`;
+}
+function renderDailyTracker(m){
+  const base = dailyBaseLeads();
+  const series = computeDailySeries(base);
+  const allDays = Object.keys(series).sort();
+  const todayKey = dayKey(ASOF), yestKey = dayKey(addDays(ASOF,-1)), tomKey = dayKey(addDays(ASOF,1));
+  const snaps = loadSnapshots();
+  const nDays = TREND_WINDOW;
+  const windowDays = allDays.filter(k=>k<=todayKey).slice(-nDays);
+  const snapDayCount = snapshotDayCount();
+
+  const html=`
+  <div class="tab-desc">New Leads, Follow-up activity, Admissions/Payments and Reassignments below are computed directly from the dated fields already inside this CSV (Registration, Follow-up, Payment, Reassigned On), so they're accurate day-by-day even on a first upload. Stage-population history (Prospect/Warm/Hot counts per day, true funnel movement, agent history) needs a snapshot taken at each daily upload — <span class="snap-pill">${snapDayCount} day(s) of snapshot history collected so far</span> in this browser. Upload daily to build this up.</div>
+
+  <div class="section-label">Daily KPI Summary <span style="font-weight:400;">last ${nDays} days</span></div>
+  <div class="range-toggle" style="margin-bottom:10px;">
+    <button data-w="7" class="${nDays===7?'active':''}">7 Days</button>
+    <button data-w="15" class="${nDays===15?'active':''}">15 Days</button>
+    <button data-w="30" class="${nDays===30?'active':''}">30 Days</button>
+  </div>
+  <div class="panel"><div class="panel-body"><div class="chart-box tall"><canvas id="dailyKpiChart"></canvas></div></div></div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="dailyKpiTable"></div></div></div>
+
+  <div class="section-label">Daily Funnel Movement <span style="font-weight:400;">stage populations by day — requires snapshot history</span></div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="funnelMoveTable"></div></div></div>
+
+  <div class="section-label">Daily Follow-up Activity</div>
+  <div class="grid-4">
+    ${kpiCard('Avg FU / Agent Today', m.agents.length? round1((series[todayKey]?.fuCompleted||0)/m.agents.length) : 0,'','blue')}
+    ${kpiCard('Avg FU / Lead Today', round1((series[todayKey]?.fuCompleted||0)/(m.total||1)),'','blue')}
+    ${kpiCard('Avg Response (today reg.)', (function(){const s=series[todayKey]; return s&&s.respN? round1(s.respSum/s.respN)+'h':'—';})(),'reg → first contact','blue')}
+    ${kpiCard('FU Completed Today', series[todayKey]?.fuCompleted||0,'','green')}
+  </div>
+  <div class="panel"><div class="panel-body"><div class="chart-box tall"><canvas id="dailyFuChart"></canvas></div></div></div>
+
+  <div class="section-label">Daily Agent Activity <span style="font-weight:400;">today, sorted by productivity</span></div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="dailyAgentTable"></div></div></div>
+
+  <div class="section-label">Daily Stage Movement Timeline</div>
+  <div class="grid-3" id="timelineGrid" style="display:flex;gap:14px;"></div>
+
+  <div class="section-label">Daily Follow-up Consistency <span style="font-weight:400;">execution discipline, last ${nDays} days</span></div>
+  <div class="panel"><div class="panel-body" id="consistencyBox"></div></div>
+
+  <div class="section-label">Today's Priority Dashboard</div>
+  <div id="priorityBox"></div>
+
+  <div class="section-label">Yesterday vs Today Comparison</div>
+  <div class="cmp-grid" id="cmpGrid"></div>
+
+  <div class="section-label">7 / 15 / 30-Day Trend</div>
+  <div class="panel"><div class="panel-body"><div class="chart-box tall"><canvas id="trendChart"></canvas></div></div></div>
+
+  <div class="section-label">💡 Daily AI Insights</div>
+  <div id="dailyInsights"></div>
+  `;
+  document.getElementById('tab-daily').innerHTML=html;
+
+  document.querySelectorAll('.range-toggle [data-w]').forEach(b=>b.addEventListener('click',()=>{ TREND_WINDOW=parseInt(b.dataset.w); renderDailyTracker(m); }));
+
+  // -- Daily KPI chart + table --
+  charts.dailyKpiChart && charts.dailyKpiChart.destroy && charts.dailyKpiChart.destroy();
+  charts.dailyKpiChart = new Chart(document.getElementById('dailyKpiChart'),{
+    type:'bar',
+    data:{labels:windowDays.map(fmtDayLabel), datasets:[
+      {label:'New Leads',data:windowDays.map(k=>series[k]?.newLeads||0),backgroundColor:'rgba(26,75,140,.75)',borderRadius:3},
+      {label:'Follow-ups Completed',data:windowDays.map(k=>series[k]?.fuCompleted||0),backgroundColor:'rgba(26,107,58,.75)',borderRadius:3},
+      {label:'Follow-ups Missed',data:windowDays.map(k=>series[k]?.fuMissed||0),backgroundColor:'rgba(200,53,42,.75)',borderRadius:3},
+      {label:'Admissions',data:windowDays.map(k=>series[k]?.admissions||0),backgroundColor:'rgba(91,33,182,.75)',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#6b6860',font:{size:10}}}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+  const kpiRows = windowDays.map(k=>{
+    const s=series[k]||{}; const snap=snaps[k]; const isToday=k===todayKey;
+    return {
+      date:fmtDayLabel(k),
+      total: isToday? m.total : (snap? snap.total : '—'),
+      newLeads: s.newLeads||0, assigned: isToday? m.assigned.length : (snap? snap.assigned : '—'),
+      fuCompleted: s.fuCompleted||0, fuDue: (s.fuScheduled||0)+(s.fuMissed||0), fuMissed: s.fuMissed||0,
+      admissions: s.admissions||0, payments: s.payments||0, reassigned: s.reassigned||0
+    };
+  }).reverse();
+  document.getElementById('dailyKpiTable').innerHTML = renderTable(kpiRows,[
+    {label:'Date',key:'date'},{label:'Total Leads Avail.',key:'total'},{label:'New Registered',key:'newLeads'},{label:'Assigned',key:'assigned'},
+    {label:'FU Completed',key:'fuCompleted'},{label:'FU Due',key:'fuDue'},{label:'FU Missed',key:'fuMissed'},
+    {label:'Admissions',key:'admissions'},{label:'Payments',key:'payments'},{label:'Reassigned',key:'reassigned'}
+  ],40);
+
+  // -- Daily Funnel Movement (snapshot-based) --
+  const snapKeysSorted = Object.keys(snaps).sort();
+  const funnelDays = [...new Set([...snapKeysSorted, todayKey])].sort().slice(-nDays);
+  const funnelRows = funnelDays.map(k=>{
+    const isToday=k===todayKey; const s = isToday? {prospect:m.prospect.length,warm:m.warm.length,hot:m.hot.length,nr:m.nr.length,paid:m.paid.length,untouched:m.untouched.length} : (snaps[k]? {prospect:snaps[k].prospect,warm:snaps[k].warm,hot:snaps[k].hot,nr:snaps[k].nr,paid:snaps[k].paid,untouched:snaps[k].untouched} : null);
+    if(!s) return null;
+    return {date:fmtDayLabel(k), New:s.untouched, Prospect:s.prospect, Warm:s.warm, Hot:s.hot, NR:s.nr, Admission:s.paid, Booked:s.paid};
+  }).filter(Boolean).reverse();
+  document.getElementById('funnelMoveTable').innerHTML = funnelRows.length? renderTable(funnelRows,[
+    {label:'Date',key:'date'},{label:'New',key:'New'},{label:'Prospect',key:'Prospect'},{label:'Warm',key:'Warm'},{label:'Hot',key:'Hot'},{label:'NR',key:'NR'},{label:'Admission',key:'Admission'},{label:'Booked',key:'Booked'}
+  ],40) : '<div class="empty-state">Only one day of stage data available so far — upload again tomorrow to see day-over-day funnel movement.</div>';
+
+  // -- Daily Agent Activity (today, live) --
+  const agentDailyCols=[
+    {label:'Agent',render:r=>esc(r.name.split(' (')[0])},
+    {label:'Contacted Today',render:r=>r.leads.filter(l=>{const la=lastActivityDate(l); return la&&dayKey(la)===todayKey;}).length},
+    {label:'FU Completed Today',render:r=>r.leads.reduce((s,l)=>s+l.followups.filter(f=>f.status==='completed'&&dayKey(f.date)===todayKey).length,0)},
+    {label:'Hot Contacted',render:r=>r.leads.filter(l=>l.stage==='Hot Lead' && (function(){const la=lastActivityDate(l);return la&&dayKey(la)===todayKey;})()).length},
+    {label:'Warm Contacted',render:r=>r.leads.filter(l=>l.stage==='Warm Lead - Decision Pending' && (function(){const la=lastActivityDate(l);return la&&dayKey(la)===todayKey;})()).length},
+    {label:'Prospect Contacted',render:r=>r.leads.filter(l=>l.stage==='Prospect' && (function(){const la=lastActivityDate(l);return la&&dayKey(la)===todayKey;})()).length},
+    {label:'NR Retried',render:r=>r.leads.filter(l=>l.stage==='Not Responding' && (function(){const la=lastActivityDate(l);return la&&dayKey(la)===todayKey;})()).length},
+    {label:'Admissions Today',render:r=>r.leads.filter(l=>l.paymentDate && dayKey(l.paymentDate)===todayKey).length},
+    {label:'Pending EOD',render:r=>r.pending+r.overdue},
+    {label:'Productivity',render:r=>`<span class="badge ${r.score>=75?'b-green':r.score>=50?'b-amber':'b-red'}">${r.score}</span>`}
+  ];
+  document.getElementById('dailyAgentTable').innerHTML = renderTable([...m.agents].sort((a,b)=>b.score-a.score),agentDailyCols,30);
+
+  // -- Stage movement timeline (Yesterday / Today / Tomorrow) --
+  const yestSnap = snaps[yestKey];
+  const tomorrowPlanned = m.active.filter(l=>l.nextFollowup && dayKey(l.nextFollowup)===tomKey);
+  const tlCol=(title,rows)=>{
+    if(rows===null) return `<div class="timeline-col"><div class="timeline-col-title">${title}</div><div class="empty-state" style="padding:16px;">No snapshot for this day yet</div></div>`;
+    return `<div class="timeline-col"><div class="timeline-col-title">${title}</div>${Object.entries(rows).map(([k,v])=>`<div class="hf-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+  };
+  document.getElementById('timelineGrid').innerHTML =
+    tlCol('Yesterday',yestSnap? {Untouched:yestSnap.untouched,Prospect:yestSnap.prospect,Warm:yestSnap.warm,Hot:yestSnap.hot,NR:yestSnap.nr,Admission:yestSnap.paid} : null) +
+    tlCol('Today (live)', {Untouched:m.untouched.length,Prospect:m.prospect.length,Warm:m.warm.length,Hot:m.hot.length,NR:m.nr.length,Admission:m.paid.length}) +
+    tlCol('Tomorrow (planned follow-ups)', {'Total planned':tomorrowPlanned.length, Hot:tomorrowPlanned.filter(l=>l.stage==='Hot Lead').length, Warm:tomorrowPlanned.filter(l=>l.stage==='Warm Lead - Decision Pending').length, Prospect:tomorrowPlanned.filter(l=>l.stage==='Prospect').length});
+
+  // -- Follow-up Consistency --
+  const consDays = windowDays.slice().reverse();
+  document.getElementById('consistencyBox').innerHTML = consDays.map(k=>{
+    const s=series[k]||{fuCompleted:0,fuMissed:0,newLeads:0};
+    const dueTotal=s.fuCompleted+s.fuMissed;
+    const compPct = dueTotal? Math.round((s.fuCompleted/dueTotal)*100) : 100;
+    const color = compPct>=95?'var(--green)':compPct>=85?'#84a441':compPct>=70?'var(--orange)':'var(--red)';
+    return `<div class="consistency-row"><div class="consistency-day">${fmtDayLabel(k)}</div><div class="consistency-bar-bg"><div class="consistency-bar-fill" style="width:${compPct}%;background:${color};">${compPct}%</div></div><div class="consistency-pct">${s.fuCompleted}/${dueTotal||0} completed</div></div>`;
+  }).join('') || '<div class="empty-state">No follow-up activity recorded in this window.</div>';
+
+  // -- Today's Priority Dashboard --
+  const pr1=m.hot.filter(l=>!(l.nextFollowup && dayKey(l.nextFollowup)===todayKey));
+  const pr2=m.prospect.filter(l=>l.hasUpcoming===false || l.hasOverdue);
+  const pr3=m.warm.filter(l=>l.hasOverdue);
+  const pr4=m.nr.filter(l=>{ const la=lastActivityDate(l); return !la||hoursBetween(la,ASOF)>=24; });
+  const pr5=m.active.filter(l=>!l.hasUpcoming);
+  document.getElementById('priorityBox').innerHTML = `<div class="kpi-grid">
+    ${kpiCard('P1 · Hot, no FU today',pr1.length,'','red','pr1')}
+    ${kpiCard('P2 · Prospect pending FU',pr2.length,'','amber','pr2')}
+    ${kpiCard('P3 · Warm overdue',pr3.length,'','amber','pr3')}
+    ${kpiCard('P4 · NR due for retry',pr4.length,'','purple','pr4')}
+    ${kpiCard('P5 · No next FU date',pr5.length,'','grey','pr5')}
+  </div>`;
+  const prMap={pr1:['P1 Hot no FU today',pr1],pr2:['P2 Prospect pending FU',pr2],pr3:['P3 Warm overdue',pr3],pr4:['P4 NR due retry',pr4],pr5:['P5 No next FU date',pr5]};
+  document.querySelectorAll('#priorityBox [data-k]').forEach(el=>el.addEventListener('click',()=>{ const [t,rows]=prMap[el.dataset.k]; openModal(t,rows,LEAD_COLS); }));
+
+  // -- Yesterday vs Today comparison --
+  const sToday=series[todayKey]||{newLeads:0,fuCompleted:0,fuMissed:0,admissions:0,payments:0};
+  const sYest=series[yestKey]||{newLeads:0,fuCompleted:0,fuMissed:0,admissions:0,payments:0};
+  const cmpRows=[
+    ['New Leads', sToday.newLeads, sYest.newLeads],
+    ['Follow-ups Completed', sToday.fuCompleted, sYest.fuCompleted],
+    ['Follow-ups Missed', sToday.fuMissed, sYest.fuMissed],
+    ['Prospect Leads', m.prospect.length, yestSnap? yestSnap.prospect : null],
+    ['Warm Leads', m.warm.length, yestSnap? yestSnap.warm : null],
+    ['Hot Leads', m.hot.length, yestSnap? yestSnap.hot : null],
+    ['Admissions', sToday.admissions, sYest.admissions],
+    ['Payments', sToday.payments, sYest.payments],
+  ];
+  document.getElementById('cmpGrid').innerHTML = cmpRows.map(([label,t,y])=>`
+    <div class="cmp-card"><div class="cmp-kpi">${label}</div><div class="cmp-vals"><span class="cmp-today">${t}</span><span class="cmp-yest">yest. ${y===null||y===undefined?'—':y}</span></div><div class="cmp-change">${changeArrow(t,y)}</div></div>
+  `).join('');
+
+  // -- 7/15/30 day trend chart --
+  charts.trendChart && charts.trendChart.destroy && charts.trendChart.destroy();
+  charts.trendChart = new Chart(document.getElementById('trendChart'),{
+    type:'line',
+    data:{labels:windowDays.map(fmtDayLabel), datasets:[
+      {label:'New Leads',data:windowDays.map(k=>series[k]?.newLeads||0),borderColor:'#1a4b8c',backgroundColor:'rgba(26,75,140,.15)',tension:.3,fill:true},
+      {label:'Follow-ups Completed',data:windowDays.map(k=>series[k]?.fuCompleted||0),borderColor:'#1a6b3a',backgroundColor:'rgba(26,107,58,.12)',tension:.3,fill:true},
+      {label:'Follow-ups Missed',data:windowDays.map(k=>series[k]?.fuMissed||0),borderColor:'#c8352a',backgroundColor:'rgba(200,53,42,.1)',tension:.3,fill:true},
+      {label:'Admissions',data:windowDays.map(k=>series[k]?.admissions||0),borderColor:'#5b21b6',backgroundColor:'rgba(91,33,182,.1)',tension:.3,fill:true},
+      {label:'Hot Leads (snapshot)',data:windowDays.map(k=>k===todayKey? m.hot.length : (snaps[k]? snaps[k].hot : null)),borderColor:'#c8352a',borderDash:[4,3],spanGaps:true},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#6b6860',font:{size:10}}}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+
+  // -- Daily AI insights --
+  const insights=[];
+  const dueToday=sToday.fuCompleted+sToday.fuMissed;
+  if(dueToday>0) insights.push(`Today, ${dueToday} follow-ups were due, and ${sToday.fuCompleted} (${Math.round(sToday.fuCompleted/dueToday*100)}%) were completed.`);
+  const hotComplToday = m.hot.length? pct(m.hot.length-m.hotStale.length,m.hot.length) : null;
+  if(yestSnap){ /* rough comparison using stored health/overdue if available */ }
+  const bestAgentToday=[...m.agents].sort((a,b)=>b.followupsCompleted-a.followupsCompleted)[0];
+  if(bestAgentToday) insights.push(`<b>${esc(bestAgentToday.name.split(' (')[0])}</b> has completed the most follow-ups overall (${bestAgentToday.followupsCompleted}) among the team.`);
+  const prospect48=m.prospect.filter(l=>{const la=lastActivityDate(l); return !la||hoursBetween(la,ASOF)>=48;});
+  if(prospect48.length) insights.push(`${prospect48.length} Prospect leads have remained untouched for more than 48 hours.`);
+  if(yestSnap && yestSnap.warm){ const warmDelta=pctChange(m.warm.length,yestSnap.warm); if(warmDelta!==null && Math.abs(warmDelta)>=5) insights.push(`Warm-lead volume ${warmDelta>0?'increased':'decreased'} by ${Math.abs(warmDelta)}% compared to yesterday's snapshot.`); }
+  if(m.health.score<95) insights.push(`The team's overall Sales Health score is ${m.health.score}/100 — below the 95% execution target and worth flagging in the morning war room.`);
+  if(!insights.length) insights.push('Not enough day-over-day history yet — keep uploading daily to unlock richer trend insights.');
+  document.getElementById('dailyInsights').innerHTML = insights.map(t=>`<div class="insight-item">${t}</div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// TAB 14 — BOOKING INTELLIGENCE & CONVERSION ANALYTICS
+// ══════════════════════════════════════════════════════
+let BOOKING_RANGE_KIND='all';
+let DBC_RANGE_KIND='last30';
+function leadsInDateRange(leads,kind,dateFn){
+  if(kind==='all') return leads;
+  const today=startOfDay(ASOF);
+  let from,to;
+  switch(kind){
+    case 'today': from=today; to=today; break;
+    case 'yesterday': from=addDays(today,-1); to=addDays(today,-1); break;
+    case 'last7': from=addDays(today,-6); to=today; break;
+    case 'prev7': from=addDays(today,-13); to=addDays(today,-7); break;
+    case 'last15': from=addDays(today,-14); to=today; break;
+    case 'last30': from=addDays(today,-29); to=today; break;
+    case 'thismonth': from=startOfMonth(today); to=today; break;
+    default: return leads;
+  }
+  const f=startOfDay(from), t=endOfDay(to);
+  return leads.filter(l=>{ const d=dateFn(l); return d && d>=f && d<=t; });
+}
+function bookingsInRange(bookings,kind){ return leadsInDateRange(bookings,kind,bookingDate); }
+function computeSourceConversion(base){
+  const map={};
+  base.forEach(l=>{ const s=l.trafficChannel||'Unknown'; if(!map[s]) map[s]={total:0,booked:0}; map[s].total++; if(isBookingDone(l)) map[s].booked++; });
+  const conv={}; Object.entries(map).forEach(([k,v])=>conv[k]=pct(v.booked,v.total));
+  return conv;
+}
+function computeCampaignConversion(base){
+  const map={};
+  base.forEach(l=>{ const s=l.campaign||'Unknown'; if(!map[s]) map[s]={total:0,booked:0}; map[s].total++; if(isBookingDone(l)) map[s].booked++; });
+  const conv={}; Object.entries(map).forEach(([k,v])=>conv[k]=pct(v.booked,v.total));
+  return conv;
+}
+const STAGE_PROB_WEIGHT={'Hot Lead':90,'Warm Lead - Decision Pending':65,'Prospect':45,'Untouched':22,'Not Responding':15,'Cold Lead':10};
+function bookingProbability(l,sourceConv,campaignConv){
+  const stageScore = STAGE_PROB_WEIGHT[l.stage] ?? 30;
+  const age=leadAgeDays(l)||0;
+  const ageScore=Math.max(0,100-age*1.4);
+  const fuFreq=l.followupCount||l.completedCount||0;
+  const fuScore=Math.min(100,fuFreq*18);
+  const la=lastActivityDate(l);
+  const hrsSince = la? hoursBetween(la,ASOF) : 999;
+  const recencyScore=Math.max(0,100-hrsSince/2);
+  const srcScore=Math.min(100,(sourceConv[l.trafficChannel]||5)*4);
+  const campScore=Math.min(100,(campaignConv[l.campaign]||5)*4);
+  const stageProgScore=Math.min(100,l.stageChangeCount*28);
+  const responseScore = l.regDate && contactedWithin24h(l) ? 90 : 35;
+  const activityScore = l.firstTouchStatus==='Achieved' ? 85 : (l.firstTouchStatus==='Not Achieved'? 30 : 50);
+  const score = stageScore*0.28 + ageScore*0.13 + fuScore*0.11 + recencyScore*0.14 + srcScore*0.08 + campScore*0.07 + stageProgScore*0.09 + responseScore*0.06 + activityScore*0.04;
+  return Math.round(Math.max(0,Math.min(100,score)));
+}
+function probTier(score){
+  if(score>=80) return {label:'Very High',cls:'prob-veryhigh',emoji:'🔥'};
+  if(score>=60) return {label:'High',cls:'prob-high',emoji:'🟢'};
+  if(score>=40) return {label:'Medium',cls:'prob-medium',emoji:'🟡'};
+  if(score>=20) return {label:'Low',cls:'prob-low',emoji:'🟠'};
+  return {label:'Very Low',cls:'prob-verylow',emoji:'🔴'};
+}
+function renderBookingIntel(m){
+  const base = dailyBaseLeads(); // respects owner/stage/etc filters, ignores date-range so trend history stays intact
+  const allBookings = base.filter(isBookingDone);
+  const todayKey=dayKey(ASOF), yestKey=dayKey(addDays(ASOF,-1));
+  const bookingsToday = allBookings.filter(l=>dayKey(bookingDate(l))===todayKey);
+  const bookingsYest = allBookings.filter(l=>dayKey(bookingDate(l))===yestKey);
+  const last7 = bookingsInRange(allBookings,'last7');
+  const avg7 = round1(last7.length/7);
+
+  const daysToBookArr = allBookings.map(daysToBooking).filter(v=>v!==null);
+  const sortedDtb=[...daysToBookArr].sort((a,b)=>a-b);
+  const avgDaysToBooking = daysToBookArr.length? round1(avg(daysToBookArr)) : 0;
+  const medianDaysToBooking = sortedDtb.length? sortedDtb[Math.floor(sortedDtb.length/2)] : 0;
+  const fastest = sortedDtb.length? sortedDtb[0] : 0;
+  const slowest = sortedDtb.length? sortedDtb[sortedDtb.length-1] : 0;
+
+  const daysLeft=Math.max(0,Math.ceil((COLLEGE_OPEN-new Date())/86400000));
+  const currentRunRate = avg7 || round1(allBookings.length/Math.max(1,daysToBookArr.length? 30:1));
+  const projectedFinal = Math.round(allBookings.length + currentRunRate*daysLeft);
+  const requiredRunRate = daysLeft>0? round1(Math.max(0,TOTAL_TARGET-allBookings.length)/daysLeft) : 0;
+  const gapToTarget = Math.max(0,TOTAL_TARGET-projectedFinal);
+  const variance = daysToBookArr.length>1? Math.sqrt(avg(daysToBookArr.map(v=>Math.pow(v-avgDaysToBooking,2)))) : 0;
+  const confidence = currentRunRate===0? 'Low' : (requiredRunRate<=currentRunRate*1.1? 'High' : requiredRunRate<=currentRunRate*1.6? 'Medium' : 'Low');
+
+  // best performing agent/source/campaign/state
+  const agentBookCount={}; allBookings.forEach(l=>{ agentBookCount[l.owner]=(agentBookCount[l.owner]||0)+1; });
+  const bestAgentName = Object.entries(agentBookCount).sort((a,b)=>b[1]-a[1])[0];
+  const sourceConv = computeSourceConversion(base);
+  const campaignConv = computeCampaignConversion(base);
+  const bestSource = Object.entries(sourceConv).filter(([k,v])=>base.filter(l=>l.trafficChannel===k).length>=10).sort((a,b)=>b[1]-a[1])[0];
+  const bestCampaign = Object.entries(campaignConv).filter(([k,v])=>base.filter(l=>l.campaign===k).length>=10).sort((a,b)=>b[1]-a[1])[0];
+  const stateConv={}; base.forEach(l=>{ if(l.state==='Not Available') return; if(!stateConv[l.state]) stateConv[l.state]={total:0,booked:0}; stateConv[l.state].total++; if(isBookingDone(l)) stateConv[l.state].booked++; });
+  const bestState = Object.entries(stateConv).filter(([k,v])=>v.total>=10).sort((a,b)=>pct(b[1].booked,b[1].total)-pct(a[1].booked,a[1].total))[0];
+
+  const html=`
+  <div class="tab-desc">A lead counts as a <b>booking</b> when its <code>Lead Stage</code> is <b>Payment</b> or <b>Payment - Non Mit</b>. The day it's counted on is always its <code>Last User Activity Date</code> — the day the owner actually updated the stage — never the <code>Lead Registration Date</code>. This single rule drives every KPI, chart, filter, table and timeline on this tab.</div>
+
+  <div class="section-label">Booking Intelligence Summary</div>
+  <div class="exec-summary">
+    ${kpiCard('Bookings Today',bookingsToday.length,'','green','bktoday')}
+    ${kpiCard('Bookings Yesterday',bookingsYest.length,'','grey','bkyest')}
+    ${kpiCard('Last 7-Day Avg',avg7,'per day','blue')}
+    ${kpiCard('Avg Reg → Booking',avgDaysToBooking+'d','','blue')}
+    ${kpiCard('Best Agent',bestAgentName?esc(bestAgentName[0].split(' (')[0]):'—',bestAgentName?bestAgentName[1]+' bookings':'','green')}
+    ${kpiCard('Best Source',bestSource?esc(bestSource[0]):'—',bestSource?bestSource[1]+'% conv':'','green')}
+    ${kpiCard('Best Campaign',bestCampaign?esc(bestCampaign[0]):'—',bestCampaign?bestCampaign[1]+'% conv':'','green')}
+    ${kpiCard('Top Converting State',bestState?esc(bestState[0]):'—',bestState?pct(bestState[1].booked,bestState[1].total)+'% conv':'','green')}
+    ${kpiCard('Forecast by 3 Aug',projectedFinal,'vs '+TOTAL_TARGET+' target','amber')}
+    ${kpiCard('Daily Bookings Required',requiredRunRate,'to hit target','red')}
+  </div>
+
+  <div class="section-label">Today's Bookings <span style="font-weight:400;">sorted most recent first</span></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Booking Done Today <span class="cnt">${bookingsToday.length}</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="todayBookingsTable"></div></div></div>
+
+  <div class="section-label">Booking Trend Dashboard</div>
+  <div class="range-toggle" style="margin-bottom:10px;" id="bkRangeToggle">
+    ${[['today','Today'],['yesterday','Yesterday'],['last7','Last 7 Days'],['last15','Last 15 Days'],['last30','Last 30 Days'],['thismonth','This Month'],['all','All']].map(([k,l])=>`<button data-r="${k}" class="${BOOKING_RANGE_KIND===k?'active':''}">${l}</button>`).join('')}
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Bookings Per Day</div></div><div class="panel-body"><div class="chart-box"><canvas id="bkPerDayChart"></canvas></div></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Cumulative Bookings</div></div><div class="panel-body"><div class="chart-box"><canvas id="bkCumChart"></canvas></div></div></div>
+  </div>
+  <div class="kpi-grid">
+    ${kpiCard('Bookings in Range',bookingsInRange(allBookings,BOOKING_RANGE_KIND).length,'','blue')}
+    ${kpiCard('7-Day Moving Avg (latest)',avg7,'','blue')}
+    ${kpiCard('Avg Bookings/Agent/Day',m.agents.length? round1(avg7/m.agents.length):0,'','grey')}
+  </div>
+
+  <div class="section-label">📅 Daily Booking Count <span style="font-weight:400;">Lead Stage = Payment or Payment - Non Mit, counted on Last User Activity Date</span></div>
+  <div class="tab-desc">Counting rule: a lead is added to a day's booking count when its <code>Lead Stage</code> is <b>Payment</b> or <b>Payment - Non Mit</b> — the day used is that lead's <code>Last User Activity Date</code>. Example: owner marks a lead Payment and its Last User Activity Date is 12 Jul → that lead counts as 1 booking on 12 Jul, even if it was registered on 1 Jul. This uses the same underlying definition as the rest of the tab, so it will always match the summary metrics above.</div>
+  <div class="kpi-grid" id="dbcKpis"></div>
+  <div class="range-toggle" style="margin-bottom:10px;" id="dbcRangeToggle">
+    ${[['today','Today'],['yesterday','Yesterday'],['last7','Last 7 Days'],['last15','Last 15 Days'],['last30','Last 30 Days'],['thismonth','This Month'],['all','All']].map(([k,l])=>`<button data-r="${k}" class="${DBC_RANGE_KIND===k?'active':''}">${l}</button>`).join('')}
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Daily Booking Count</div></div><div class="panel-body"><div class="chart-box"><canvas id="dbcPerDayChart"></canvas></div></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Cumulative Booking Count</div></div><div class="panel-body"><div class="chart-box"><canvas id="dbcCumChart"></canvas></div></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Booking Count by Day of Week</div></div><div class="panel-body"><div class="chart-box"><canvas id="dbcDowChart"></canvas></div></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Booking Count by Agent <span style="font-weight:400;">in selected range</span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="dbcAgentTable"></div></div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Daily Booking Count — Detail <span class="cnt" id="dbcDetailCnt"></span></div></div><div class="panel-body tight"><div class="tbl-wrap" id="dbcDetailTable"></div></div></div>
+  <div class="section-label">💡 Daily Booking Count Insights</div>
+  <div id="dbcInsights"></div>
+
+  <div class="section-label">Booking Conversion Timeline</div>
+  <div class="kpi-grid">
+    ${kpiCard('Avg Days to Booking',avgDaysToBooking+'d','','blue')}
+    ${kpiCard('Median Days to Booking',medianDaysToBooking+'d','','blue')}
+    ${kpiCard('Fastest Booking',fastest+'d','','green')}
+    ${kpiCard('Slowest Booking',slowest+'d','','red')}
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-head"><div class="panel-title">Ageing at Booking</div></div><div class="panel-body tight"><div class="tbl-wrap" id="bkAgeingTable"></div></div></div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">Distribution Chart</div></div><div class="panel-body"><div class="chart-box"><canvas id="bkAgeingChart"></canvas></div></div></div>
+  </div>
+
+  <div class="section-label">Booking Source Analysis <span style="font-weight:400;">ranked by conversion %</span></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Traffic Channel</div></div><div class="panel-body tight"><div class="tbl-wrap" id="bkSourceTable"></div></div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Campaign</div></div><div class="panel-body tight"><div class="tbl-wrap" id="bkCampaignTable"></div></div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Publisher</div></div><div class="panel-body tight"><div class="tbl-wrap" id="bkPublisherTable"></div></div></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Lead Origin</div></div><div class="panel-body tight"><div class="tbl-wrap" id="bkOriginTable"></div></div></div>
+
+  <div class="section-label">Booking by Agent</div>
+  <div class="panel"><div class="panel-body tight"><div class="tbl-wrap" id="bkAgentTable"></div></div></div>
+
+  <div class="section-label">Booking Journey Analysis <span style="font-weight:400;">approximate — Meritto doesn't log per-stage transition timestamps</span></div>
+  <div class="journey-row" id="journeyRow"></div>
+
+  <div class="section-label">Booking Forecast</div>
+  <div class="grid-4">
+    <div class="kpi-card blue"><div class="kpi-tag">Current Run Rate</div><div class="kpi-number">${currentRunRate}/day</div><div class="kpi-sub">trailing 7 days</div></div>
+    <div class="kpi-card amber"><div class="kpi-tag">Required Run Rate</div><div class="kpi-number">${requiredRunRate}/day</div><div class="kpi-sub">to hit ${TOTAL_TARGET} by 3 Aug</div></div>
+    <div class="kpi-card ${confidence==='High'?'green':confidence==='Medium'?'amber':'red'}"><div class="kpi-tag">Forecast Confidence</div><div class="kpi-number">${confidence}</div><div class="kpi-sub">based on run-rate gap</div></div>
+    <div class="kpi-card ${gapToTarget===0?'green':'red'}"><div class="kpi-tag">Gap to Target</div><div class="kpi-number">${gapToTarget}</div><div class="kpi-sub">projected ${projectedFinal} vs ${TOTAL_TARGET}</div></div>
+  </div>
+
+  <div class="section-label">💡 Booking Pattern Insights</div>
+  <div id="bkInsights"></div>
+
+  <div class="section-label">🎯 Booking Prediction Score <span style="font-weight:400;">active leads only — heuristic model from stage, age, activity & source quality</span></div>
+  <div class="kpi-grid" id="probSummary"></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">Scored Leads</div></div><div class="panel-body tight"><div class="tbl-wrap" id="probTable"></div></div></div>
+  `;
+  document.getElementById('tab-booking').innerHTML=html;
+
+  const bkMap={bktoday:['Bookings Today',bookingsToday],bkyest:['Bookings Yesterday',bookingsYest]};
+  document.querySelectorAll('#tab-booking [data-k]').forEach(el=>el.addEventListener('click',()=>{ const e=bkMap[el.dataset.k]; if(e) openModal(e[0],e[1],LEAD_COLS); }));
+
+  // Today's bookings table
+  const bookingCols=[
+    {label:'Student',key:'name'},{label:'Owner',render:r=>esc(r.owner.split(' (')[0])},{label:'First Owner',render:r=>esc(r.firstOwner.split(' (')[0])},
+    {label:'Booking Date',render:r=>fmtDate(bookingDate(r))},{label:'Registered',render:r=>fmtDate(r.regDate)},
+    {label:'Total Age',render:r=>(daysToBooking(r)??'—')+'d'},{label:'Stage Journey',render:r=>esc(r.firstStage)+' → '+esc(r.stage)},
+    {label:'Origin',key:'leadOrigin'},{label:'Channel',key:'trafficChannel'},{label:'Publisher',key:'publisher'},{label:'Campaign',key:'campaign'},
+    {label:'State',key:'state'},{label:'City',key:'city'},{label:'Programme',key:'programme'},
+    {label:'Last Follow-up',render:r=>fmtDate(r.nextFollowup||r.overdueSince)},{label:'Total Follow-ups',render:r=>r.followupCount||r.completedCount},
+    {label:'Stage Changes',key:'stageChangeCount'},{label:'Reassignments',render:r=>r.reassigned?'Yes':'No'},{label:'Final Remark',key:'remark'}
+  ];
+  const sortedToday=[...bookingsToday].sort((a,b)=>(bookingDate(b)?.getTime()||0)-(bookingDate(a)?.getTime()||0));
+  document.getElementById('todayBookingsTable').innerHTML = sortedToday.length? renderTable(sortedToday,bookingCols,200) : '<div class="empty-state">No bookings recorded today yet.</div>';
+
+  // range toggle
+  document.querySelectorAll('#bkRangeToggle [data-r]').forEach(b=>b.addEventListener('click',()=>{ BOOKING_RANGE_KIND=b.dataset.r; renderBookingIntel(m); }));
+
+  // trend charts: bookings per day + cumulative, over last 30 real days (or full history if 'all')
+  const allDayKeys=[...new Set(allBookings.map(l=>dayKey(bookingDate(l))).filter(Boolean))].sort();
+  const rangeBookings = bookingsInRange(allBookings,BOOKING_RANGE_KIND);
+  const chartDayKeys = BOOKING_RANGE_KIND==='all'? allDayKeys.slice(-60) : [...new Set(rangeBookings.map(l=>dayKey(bookingDate(l))))].sort();
+  const perDayCounts={}; allBookings.forEach(l=>{ const k=dayKey(bookingDate(l)); if(k) perDayCounts[k]=(perDayCounts[k]||0)+1; });
+  let cum=0; const cumSeries = chartDayKeys.map(k=>{ cum+=(perDayCounts[k]||0); return cum; });
+  charts.bkPerDayChart && charts.bkPerDayChart.destroy && charts.bkPerDayChart.destroy();
+  charts.bkPerDayChart = new Chart(document.getElementById('bkPerDayChart'),{
+    type:'bar', data:{labels:chartDayKeys.map(fmtDayLabel),datasets:[{label:'Bookings',data:chartDayKeys.map(k=>perDayCounts[k]||0),backgroundColor:'rgba(26,107,58,.75)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+  charts.bkCumChart && charts.bkCumChart.destroy && charts.bkCumChart.destroy();
+  charts.bkCumChart = new Chart(document.getElementById('bkCumChart'),{
+    type:'line', data:{labels:chartDayKeys.map(fmtDayLabel),datasets:[{label:'Cumulative Bookings',data:cumSeries,borderColor:'#5b21b6',backgroundColor:'rgba(91,33,182,.12)',fill:true,tension:.25}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+
+  // ══════════════════════════════════════════════════
+  // Daily Booking Count — Lead Stage = Payment, day = Last User Activity Date
+  // ══════════════════════════════════════════════════
+  const paymentLeads = base.filter(isPaymentStageLead);
+  const dbcToday = paymentLeads.filter(l=>dayKey(dailyBookingCountDate(l))===todayKey);
+  const dbcYest = paymentLeads.filter(l=>dayKey(dailyBookingCountDate(l))===yestKey);
+  const dbcLast7 = leadsInDateRange(paymentLeads,'last7',dailyBookingCountDate);
+  const dbcAvg7 = round1(dbcLast7.length/7);
+  document.getElementById('dbcKpis').innerHTML = [
+    kpiCard('Booking Count Today',dbcToday.length,'','green','dbctoday'),
+    kpiCard('Booking Count Yesterday',dbcYest.length,'','grey','dbcyest'),
+    kpiCard('Last 7-Day Avg',dbcAvg7,'per day','blue'),
+    kpiCard('Total Bookings',paymentLeads.length,'all-time','blue')
+  ].join('');
+  const dbcMap={dbctoday:['Booking Count Today',dbcToday],dbcyest:['Booking Count Yesterday',dbcYest]};
+  document.querySelectorAll('#dbcKpis [data-k]').forEach(el=>el.addEventListener('click',()=>{ const e=dbcMap[el.dataset.k]; if(e) openModal(e[0],e[1],LEAD_COLS); }));
+
+  document.querySelectorAll('#dbcRangeToggle [data-r]').forEach(b=>b.addEventListener('click',()=>{ DBC_RANGE_KIND=b.dataset.r; renderBookingIntel(m); }));
+
+  const dbcRangeLeads = leadsInDateRange(paymentLeads,DBC_RANGE_KIND,dailyBookingCountDate);
+  const dbcAllDayKeys=[...new Set(paymentLeads.map(l=>dayKey(dailyBookingCountDate(l))).filter(Boolean))].sort();
+  let dbcDayKeys = DBC_RANGE_KIND==='all'? dbcAllDayKeys.slice(-60) : [...new Set(dbcRangeLeads.map(l=>dayKey(dailyBookingCountDate(l))))].sort();
+  // fill in zero-count gaps so the trend line/bars read as a continuous daily series
+  if(dbcDayKeys.length>1){
+    const [y0,m0,d0]=dbcDayKeys[0].split('-').map(Number), [y1,m1,d1]=dbcDayKeys[dbcDayKeys.length-1].split('-').map(Number);
+    let cursor=new Date(y0,m0-1,d0); const end=new Date(y1,m1-1,d1); const filled=[];
+    while(cursor<=end){ filled.push(dayKey(cursor)); cursor=addDays(cursor,1); }
+    dbcDayKeys=filled;
+  }
+  const dbcPerDayCounts={}; paymentLeads.forEach(l=>{ const k=dayKey(dailyBookingCountDate(l)); if(k) dbcPerDayCounts[k]=(dbcPerDayCounts[k]||0)+1; });
+  let dbcCum=0; const dbcCumSeries = dbcDayKeys.map(k=>{ dbcCum+=(dbcPerDayCounts[k]||0); return dbcCum; });
+  charts.dbcPerDayChart && charts.dbcPerDayChart.destroy && charts.dbcPerDayChart.destroy();
+  charts.dbcPerDayChart = new Chart(document.getElementById('dbcPerDayChart'),{
+    type:'bar', data:{labels:dbcDayKeys.map(fmtDayLabel),datasets:[{label:'Booking Count',data:dbcDayKeys.map(k=>dbcPerDayCounts[k]||0),backgroundColor:'rgba(217,119,6,.8)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860',precision:0},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+  charts.dbcCumChart && charts.dbcCumChart.destroy && charts.dbcCumChart.destroy();
+  charts.dbcCumChart = new Chart(document.getElementById('dbcCumChart'),{
+    type:'line', data:{labels:dbcDayKeys.map(fmtDayLabel),datasets:[{label:'Cumulative Booking Count',data:dbcCumSeries,borderColor:'#c8352a',backgroundColor:'rgba(200,53,42,.1)',fill:true,tension:.25}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860',precision:0},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+
+  // additional analysis 1: booking count by day of week (which weekdays convert best)
+  const DOW_LABELS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dowSums=new Array(7).fill(0), dowDayCounts=new Array(7).fill(0);
+  dbcDayKeys.forEach(k=>{ const [ky,kmo,kda]=k.split('-').map(Number); const jsDow=new Date(ky,kmo-1,kda).getDay(); const idx=(jsDow+6)%7; dowSums[idx]+=(dbcPerDayCounts[k]||0); dowDayCounts[idx]++; });
+  const dowAverages = dowSums.map((s,i)=>dowDayCounts[i]? round1(s/dowDayCounts[i]) : 0);
+  charts.dbcDowChart && charts.dbcDowChart.destroy && charts.dbcDowChart.destroy();
+  charts.dbcDowChart = new Chart(document.getElementById('dbcDowChart'),{
+    type:'bar', data:{labels:DOW_LABELS,datasets:[{label:'Avg Booking Count',data:dowAverages,backgroundColor:'rgba(26,75,140,.75)',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+  const bestDow = DOW_LABELS.map((l,i)=>({label:l,avg:dowAverages[i]})).sort((a,b)=>b.avg-a.avg)[0];
+
+  // additional analysis 2: booking count by agent, within the selected range
+  const dbcAgentCounts={}; dbcRangeLeads.forEach(l=>{ const nm=l.owner.split(' (')[0]; if(!dbcAgentCounts[nm]) dbcAgentCounts[nm]={name:nm,count:0,leads:[]}; dbcAgentCounts[nm].count++; dbcAgentCounts[nm].leads.push(l); });
+  const dbcAgentRows = Object.values(dbcAgentCounts).sort((a,b)=>b.count-a.count);
+  document.getElementById('dbcAgentTable').innerHTML = dbcAgentRows.length? renderTable(dbcAgentRows,[
+    {label:'Agent',key:'name'},{label:'Booking Count',key:'count'},
+    {label:'% of Range Total',render:r=>pct(r.count,dbcRangeLeads.length||1)+'%'}
+  ],30) : '<div class="empty-state">No Payment-stage leads in this range.</div>';
+  const topDbcAgent = dbcAgentRows[0];
+
+  // detail table: one row per day, click a row to see the leads counted that day
+  const dbcByDay={}; paymentLeads.forEach(l=>{ const k=dayKey(dailyBookingCountDate(l)); if(!k) return; (dbcByDay[k]=dbcByDay[k]||[]).push(l); });
+  const dbcDetailKeys = [...dbcDayKeys].reverse(); // most recent first
+  document.getElementById('dbcDetailCnt').textContent = dbcRangeLeads.length;
+  const dbcDetailRows = dbcDetailKeys.map(k=>{
+    const dayLeads = dbcByDay[k]||[];
+    const [ky,kmo,kda]=k.split('-').map(Number);
+    const weekday = new Date(ky,kmo-1,kda).toLocaleDateString('en-GB',{weekday:'short'});
+    const topAgents = Object.entries(dayLeads.reduce((a,l)=>{ a[l.owner.split(' (')[0]]=(a[l.owner.split(' (')[0]]||0)+1; return a; },{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c])=>n+' ('+c+')').join(', ');
+    return `<tr data-day="${k}" style="cursor:${dayLeads.length?'pointer':'default'};">
+      <td>${fmtDayLabel(k)}</td><td>${weekday}</td><td><b>${dayLeads.length}</b></td><td>${esc(topAgents||'—')}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('dbcDetailTable').innerHTML = `<table class="dt"><thead><tr><th>Date</th><th>Day</th><th>Booking Count</th><th>Top Agents</th></tr></thead><tbody>${dbcDetailRows||'<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:24px;">No Payment-stage leads in this range</td></tr>'}</tbody></table>`;
+  document.querySelectorAll('#dbcDetailTable [data-day]').forEach(tr=>tr.addEventListener('click',()=>{
+    const leads=dbcByDay[tr.dataset.day]||[]; if(!leads.length) return;
+    openModal('Booking Count — '+fmtDayLabel(tr.dataset.day),leads,LEAD_COLS);
+  }));
+
+  // additional analysis 3: insight callouts
+  const dbcInsights=[];
+  const bestDayEntry = Object.entries(dbcPerDayCounts).sort((a,b)=>b[1]-a[1])[0];
+  if(bestDayEntry) dbcInsights.push(`Highest single-day booking count so far is <b>${bestDayEntry[1]}</b>, on <b>${fmtDayLabel(bestDayEntry[0])}</b>.`);
+  if(bestDow && bestDow.avg>0) dbcInsights.push(`<b>${bestDow.label}</b> is the strongest day of the week for bookings, averaging <b>${bestDow.avg}/day</b> in the selected range.`);
+  if(topDbcAgent) dbcInsights.push(`<b>${esc(topDbcAgent.name)}</b> leads the pack with <b>${topDbcAgent.count}</b> bookings in the selected range (${pct(topDbcAgent.count,dbcRangeLeads.length||1)}% of the total).`);
+  // week-over-week trend: last 7 days vs the 7 days before that, both by Last User Activity Date
+  const prev7 = leadsInDateRange(paymentLeads,'prev7',dailyBookingCountDate);
+  if(dbcLast7.length || prev7.length){
+    const wowDiff = dbcLast7.length - prev7.length;
+    const wowPct = prev7.length? Math.round(Math.abs(wowDiff)/prev7.length*100) : null;
+    dbcInsights.push(wowDiff===0
+      ? `Bookings held steady at <b>${dbcLast7.length}</b> over the last 7 days, unchanged from the 7 days before.`
+      : `Bookings are <b>${wowDiff>0?'up':'down'}</b> ${wowPct!==null? wowPct+'% ':''}week-over-week — <b>${dbcLast7.length}</b> in the last 7 days vs <b>${prev7.length}</b> in the previous 7.`);
+  }
+  if(dbcToday.length && dbcAvg7>0){
+    const vsAvg=round1((dbcToday.length/dbcAvg7-1)*100);
+    if(Math.abs(vsAvg)>=20) dbcInsights.push(`Today's booking count (<b>${dbcToday.length}</b>) is running <b>${vsAvg>0?'+':''}${vsAvg}%</b> vs the 7-day average of <b>${dbcAvg7}</b>.`);
+  }
+  if(!dbcInsights.length) dbcInsights.push('Not enough booking volume yet to generate reliable patterns.');
+  document.getElementById('dbcInsights').innerHTML = dbcInsights.map(t=>`<div class="insight-item">${t}</div>`).join('');
+
+  // ageing at booking
+  const ageBucketDefs=[['Same Day',0,0],['1–3 Days',1,3],['4–7 Days',4,7],['8–15 Days',8,15],['16–30 Days',16,30],['30+ Days',31,Infinity]];
+  const ageBuckRows = ageBucketDefs.map(([label,lo,hi])=>{
+    const inBucket=daysToBookArr.filter(d=>d>=lo&&d<=hi);
+    return {label, count:inBucket.length, pct:pct(inBucket.length,daysToBookArr.length||1)};
+  });
+  const optimalBucket = [...ageBuckRows].sort((a,b)=>b.count-a.count)[0];
+  document.getElementById('bkAgeingTable').innerHTML = renderTable(ageBuckRows,[
+    {label:'Bucket',key:'label'},{label:'Bookings',key:'count'},{label:'% of Bookings',render:r=>r.pct+'%'},
+    {label:'',render:r=>r.label===optimalBucket.label?'<span class="badge b-green">optimal window</span>':''}
+  ],10);
+  charts.bkAgeingChart && charts.bkAgeingChart.destroy && charts.bkAgeingChart.destroy();
+  charts.bkAgeingChart = new Chart(document.getElementById('bkAgeingChart'),{
+    type:'bar', data:{labels:ageBuckRows.map(r=>r.label),datasets:[{data:ageBuckRows.map(r=>r.count),backgroundColor:['#1a6b3a','#2f9e5a','#84a441','#b85c00','#d2691e','#c8352a'],borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6860',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#6b6860'},grid:{color:'rgba(0,0,0,.06)'}}}}
+  });
+
+  // source analysis tables
+  function sourceRows(field){
+    const map={};
+    base.forEach(l=>{ const key=l[field]||'Unknown'; if(!map[key]) map[key]={total:0,booked:0,ageSum:0,fuSum:0,timeSum:0,timeN:0}; const v=map[key]; v.total++;
+      if(isBookingDone(l)){ v.booked++; const a=daysToBooking(l); if(a!==null){ v.ageSum+=a; v.timeSum+=a; v.timeN++; } v.fuSum+=(l.followupCount||l.completedCount||0); } });
+    return Object.entries(map).map(([k,v])=>({name:k,total:v.total,booked:v.booked,conv:pct(v.booked,v.total),avgAge:v.booked?round1(v.ageSum/v.booked):0,avgFu:v.booked?round1(v.fuSum/v.booked):0,avgTime:v.timeN?round1(v.timeSum/v.timeN):0})).sort((a,b)=>b.conv-a.conv);
+  }
+  const srcCols=[{label:'Name',key:'name'},{label:'Total Leads',key:'total'},{label:'Total Bookings',key:'booked'},{label:'Conversion %',render:r=>r.conv+'%'},{label:'Avg Age at Booking',render:r=>r.avgAge+'d'},{label:'Avg Follow-ups Before Booking',key:'avgFu'},{label:'Avg Time to Booking',render:r=>r.avgTime+'d'}];
+  document.getElementById('bkSourceTable').innerHTML = renderTable(sourceRows('trafficChannel'),srcCols,30);
+  document.getElementById('bkCampaignTable').innerHTML = renderTable(sourceRows('campaign'),srcCols,30);
+  document.getElementById('bkPublisherTable').innerHTML = renderTable(sourceRows('publisher'),srcCols,30);
+  document.getElementById('bkOriginTable').innerHTML = renderTable(sourceRows('leadOrigin'),srcCols,30);
+
+  // booking by agent
+  const agentBookRows = m.agents.map(a=>{
+    const bookedLeads = a.leads.filter(isBookingDone);
+    const dtb = bookedLeads.map(daysToBooking).filter(v=>v!==null);
+    const hotLeads = a.leads.filter(l=>l.firstStage==='Hot Lead'||l.stage==='Hot Lead');
+    const prospectLeads = a.leads.filter(l=>l.firstStage==='Prospect');
+    const warmLeads = a.leads.filter(l=>l.firstStage==='Warm Lead - Decision Pending');
+    const nrLeads = a.leads.filter(l=>l.firstStage==='Not Responding');
+    const amounts = bookedLeads.map(l=>l.amountPaid).filter(v=>v>0);
+    return {
+      name:a.name, bookings:bookedLeads.length, conv:pct(bookedLeads.length,a.count),
+      avgDays: dtb.length? round1(avg(dtb)):0, avgFu: bookedLeads.length? round1(avg(bookedLeads.map(l=>l.followupCount||l.completedCount||0))):0,
+      hotConv: hotLeads.length? pct(hotLeads.filter(isBookingDone).length,hotLeads.length):0,
+      prospectConv: prospectLeads.length? pct(prospectLeads.filter(isBookingDone).length,prospectLeads.length):0,
+      warmConv: warmLeads.length? pct(warmLeads.filter(isBookingDone).length,warmLeads.length):0,
+      nrBookings: nrLeads.filter(isBookingDone).length,
+      avgValue: amounts.length? Math.round(avg(amounts)) : null
+    };
+  }).sort((a,b)=>b.bookings-a.bookings);
+  document.getElementById('bkAgentTable').innerHTML = renderTable(agentBookRows,[
+    {label:'Agent',render:r=>esc(r.name.split(' (')[0])},{label:'Total Bookings',key:'bookings'},{label:'Conversion %',render:r=>r.conv+'%'},
+    {label:'Avg Days to Booking',render:r=>r.avgDays+'d'},{label:'Avg Follow-ups Before Booking',key:'avgFu'},
+    {label:'Hot → Booking %',render:r=>r.hotConv+'%'},{label:'Prospect → Booking %',render:r=>r.prospectConv+'%'},{label:'Warm → Booking %',render:r=>r.warmConv+'%'},
+    {label:'NR Recovery Bookings',key:'nrBookings'},{label:'Avg Booking Value',render:r=>r.avgValue!==null?'₹'+r.avgValue.toLocaleString('en-IN'):'—'}
+  ],30);
+
+  // journey analysis (approximate, based on entry stage distribution of bookings)
+  const journeySteps=[
+    ['Registered', allBookings.length, ''],
+    ['First Contact', allBookings.filter(l=>l.firstUserAct||l.firstFollowupDate).length, ''],
+    ['Prospect', allBookings.filter(l=>l.firstStage==='Prospect'||l.prevStage==='Prospect').length, ''],
+    ['Warm', allBookings.filter(l=>l.firstStage==='Warm Lead - Decision Pending'||l.prevStage==='Warm Lead - Decision Pending').length, ''],
+    ['Hot', allBookings.filter(l=>l.firstStage==='Hot Lead'||l.prevStage==='Hot Lead').length, ''],
+    ['Booking Done', allBookings.length, '']
+  ];
+  document.getElementById('journeyRow').innerHTML = journeySteps.map(([label,val])=>`<div class="journey-step"><div class="journey-step-title">${label}</div><div class="journey-step-val">${val}</div></div>`).join('');
+
+  // insights
+  const insights=[];
+  if(optimalBucket) insights.push(`Today's bookings are most concentrated in the <b>${optimalBucket.label}</b> ageing window (${optimalBucket.pct}% of all bookings) — this is the optimal follow-up window to protect.`);
+  const outsideConv=pct(m.byGeo['Outside Maharashtra']?.paid||0,m.byGeo['Outside Maharashtra']?.count||1);
+  const puneConv=pct(m.byGeo['Pune City']?.paid||0,m.byGeo['Pune City']?.count||1);
+  if(puneConv>0) insights.push(`Outside Maharashtra leads are converting ${(outsideConv/puneConv).toFixed(1)}× vs Pune City leads (${outsideConv}% vs ${puneConv}%).`);
+  if(bestSource) insights.push(`<b>${esc(bestSource[0])}</b> is the top-converting traffic channel at ${bestSource[1]}% conversion.`);
+  const fastestAgent=[...agentBookRows].filter(a=>a.bookings>=3).sort((a,b)=>a.avgDays-b.avgDays)[0];
+  if(fastestAgent) insights.push(`<b>${esc(fastestAgent.name.split(' (')[0])}</b> has the shortest average conversion cycle at ${fastestAgent.avgDays} days.`);
+  const fuBuckets={}; allBookings.forEach(l=>{ const f=Math.min(10,l.followupCount||l.completedCount||0); fuBuckets[f]=(fuBuckets[f]||0)+1; });
+  const bestFuBucket=Object.entries(fuBuckets).sort((a,b)=>b[1]-a[1])[0];
+  if(bestFuBucket) insights.push(`Leads with around <b>${bestFuBucket[0]} follow-ups</b> show the highest booking frequency in this dataset.`);
+  const nrRecoveryBookings = allBookings.filter(l=>l.firstStage==='Not Responding' && dayKey(bookingDate(l))>=dayKey(addDays(ASOF,-6))).length;
+  if(nrRecoveryBookings) insights.push(`NR recovery contributed <b>${nrRecoveryBookings} bookings</b> in the last 7 days.`);
+  const recentReg=allBookings.filter(l=>l.regDate && daysBetween(l.regDate,bookingDate(l))<=14).length;
+  if(allBookings.length) insights.push(`${pct(recentReg,allBookings.length)}% of all bookings came from leads registered within the last 14 days before booking.`);
+  if(!insights.length) insights.push('Not enough booking volume yet to generate reliable patterns.');
+  document.getElementById('bkInsights').innerHTML = insights.map(t=>`<div class="insight-item">${t}</div>`).join('');
+
+  // booking prediction score for active leads
+  const activeForScoring = m.active;
+  const scored = activeForScoring.map(l=>({lead:l,score:bookingProbability(l,sourceConv,campaignConv)}));
+  const tierCounts={'Very High':0,'High':0,'Medium':0,'Low':0,'Very Low':0};
+  scored.forEach(s=>{ tierCounts[probTier(s.score).label]++; });
+  document.getElementById('probSummary').innerHTML = Object.entries(tierCounts).map(([label,ct])=>{
+    const t=probTier(label==='Very High'?85:label==='High'?70:label==='Medium'?50:label==='Low'?30:10);
+    return `<div class="kpi-card ${t.cls==='prob-veryhigh'?'red':t.cls==='prob-high'?'green':t.cls==='prob-medium'?'amber':t.cls==='prob-low'?'amber':'grey'}"><div class="kpi-tag">${t.emoji} ${label}</div><div class="kpi-number">${ct}</div><div class="kpi-sub">active leads</div></div>`;
+  }).join('');
+  const scoredSorted=[...scored].sort((a,b)=>b.score-a.score);
+  const probCols=[
+    {label:'Student',render:r=>esc(r.lead.name)},{label:'Owner',render:r=>esc(r.lead.owner.split(' (')[0])},{label:'Stage',render:r=>esc(r.lead.stage)},
+    {label:'Age',render:r=>leadAgeDays(r.lead)+'d'},{label:'Score',render:r=>{const t=probTier(r.score); return `<span class="prob-tier ${t.cls}">${t.emoji} ${r.score}</span>`;}},
+    {label:'Tier',render:r=>probTier(r.score).label}
+  ];
+  document.getElementById('probTable').innerHTML = renderTable(scoredSorted,probCols,400);
+}
+</script>
+</body>
+</html>
